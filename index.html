@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vynther_ | kale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=MedievalSharp&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#e8c57a;--wood:#1d130a;--ink:#3b2a14;--blood:#7a1a12}
+html,body{margin:0;height:100%;background:#05060f;overflow:hidden;font-family:"Cinzel",Georgia,serif}
+canvas{display:block}
+#enter{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:22px;background:radial-gradient(ellipse at 50% 40%,#1b1a2e,#05060f 70%);cursor:pointer;transition:opacity .9s,visibility .9s}
+#enter.gone{opacity:0;visibility:hidden}
+#enter h1{margin:0;font:400 clamp(2.2rem,7vw,4rem)/1 "MedievalSharp",Georgia,serif;color:var(--gold);text-shadow:0 0 24px #e8c57a55}
+#enter p{margin:0;color:#8a8478;letter-spacing:.3em;font-size:.8rem}
+.seal{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;color:#f0c9c0;font:400 2rem "MedievalSharp",serif;background:radial-gradient(circle at 35% 30%,#b3281c,#6a120c 70%);box-shadow:0 0 0 4px #5a0f0a,0 8px 30px #000;animation:b 2.4s ease-in-out infinite}
+@keyframes b{50%{transform:scale(1.07)}}
+#label{position:fixed;left:26px;bottom:22px;color:var(--gold);font:400 1.3rem "MedievalSharp",serif;opacity:.8;text-shadow:0 2px 8px #000}
+#tip{position:fixed;left:0;top:0;transform:translate(-50%,-190%);padding:5px 12px;background:var(--wood);color:var(--gold);border:1px solid #8a6a2c;border-radius:3px;font-size:.78rem;letter-spacing:.08em;opacity:0;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px #000a}
+#panel{position:fixed;right:5vw;top:50%;width:min(400px,88vw);box-sizing:border-box;padding:30px 32px 26px;transform:translate(40px,-50%) rotate(1.2deg);opacity:0;pointer-events:none;transition:.6s cubic-bezier(.2,.8,.2,1);color:var(--ink);
+background:radial-gradient(ellipse at 30% 20%,#ead8a8,#cdb277 80%);border:1px solid #8c6b30;border-radius:4px;box-shadow:inset 0 0 40px #7a5a2a88,inset 0 0 0 7px #d9c08f,inset 0 0 0 8px #8c6b3099,0 24px 60px #000c}
+#panel.on{opacity:1;transform:translate(0,-50%) rotate(-.6deg);pointer-events:auto}
+#panel h2{margin:0 0 4px;font:400 1.7rem "MedievalSharp",serif;color:var(--blood);text-align:center}
+#panel .orn{text-align:center;color:#8c6b30;margin-bottom:16px;letter-spacing:.5em;font-size:.8rem}
+#panel ul{margin:0;padding:0;list-style:none;max-height:52vh;overflow:auto}
+#panel li{padding:9px 4px;border-bottom:1px dashed #8c6b3077;font-weight:700;font-size:1.02rem}
+#panel li:last-child{border:0}
+#panel li small{display:block;margin-top:2px;font-weight:500;font-size:.78rem;color:#6b5230;letter-spacing:.04em}
+#panel li.lk{cursor:pointer;transition:.2s}
+#panel li.lk::after{content:" ➤";color:#8c6b30;font-size:.8em}
+#panel li.lk:hover{color:var(--blood);padding-left:12px}
+#back{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:9px 26px;background:var(--wood);color:var(--gold);border:1px solid #8a6a2c;border-radius:3px;font:700 .82rem "Cinzel",serif;letter-spacing:.2em;cursor:pointer;opacity:0;pointer-events:none;transition:.4s;box-shadow:0 6px 20px #000a}
+#back.on{opacity:1;pointer-events:auto}#back:hover{background:#2c1d0e}
+#snd{position:fixed;right:22px;top:20px;width:40px;height:40px;border-radius:50%;border:1px solid #8a6a2c;background:var(--wood);color:var(--gold);cursor:pointer;font-size:1.1rem}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:700px){#panel{top:auto;bottom:76px;right:50%;transform:translate(50%,30px)}#panel.on{transform:translate(50%,0)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="enter" tabindex="0" role="button" aria-label="Kaleye gir"><h1>vynther_</h1><div class="seal">V</div><p>mührü kır ve gir</p></div>
+<div id="label">vynther_</div>
+<div id="tip"></div>
+<div id="panel"><h2 id="pt"></h2><div class="orn">✦ ✦ ✦</div><ul id="pl"></ul></div>
+<button id="back">GERİ DÖN</button>
+<button id="snd" aria-label="Ses">♪</button>
+<audio id="song" src="song.mp3" loop></audio>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ====== SENİN AYARLARIN: nesneye tıklayınca açılan listeler ====== */
+/* t: yazı, u: link (isteğe bağlı), n: küçük not (isteğe bağlı) */
+const CONTENT = {
+  parsomen: {title:"Hakkımda", items:[{t:"Ben vynther_", n:"kendini buraya yaz"},{t:"Oyun • Edit • Kod", n:"neyle uğraşıyorsan"}]},
+  kitap:    {title:"Sevdiğim romanlar", items:[{t:"Kitap adı 1", n:"yazar"},{t:"Kitap adı 2", n:"yazar"},{t:"Kitap adı 3", n:"yazar"}]},
+  harita:   {title:"Kanallar", items:[
+    {t:"Instagram", u:"https://instagram.com/KULLANICI"},
+    {t:"TikTok", u:"https://tiktok.com/@KULLANICI"},
+    {t:"Discord sunucusu", u:"https://discord.gg/DAVET"}]},
+  kalkan:   {title:"YouTube", items:[{t:"Kanalıma git", u:"https://youtube.com/@KULLANICI"}]},
+  kilic:    {title:"Projelerim", items:[{t:"GitHub", u:"https://github.com/KULLANICI"},{t:"Proje 1", n:"kısa açıklama"},{t:"Proje 2", n:"kısa açıklama"}]},
+  kadeh:    {title:"Müzik", items:[{t:"Spotify listem", u:"https://open.spotify.com/user/KULLANICI"}]},
+  mektup:   {title:"İletişim", items:[{t:"E-posta", u:"mailto:ornek@mail.com"},{t:"Discord", u:"https://discord.com/users/KULLANICI_ID"}]}
+};
+
+/* ====== SAHNE ====== */
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);
+R.shadowMap.enabled=true;document.body.appendChild(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x05060f);S.fog=new THREE.FogExp2(0x070a18,.015);
+const C=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,400);C.position.set(0,4.2,11);
+const M=(c,r=.8,m=0,map)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,map});
+const mk=(geo,mat,x,y,z,p)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(p||S).add(o);return o;};
+const Bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d),Cy=(a,b,h,s=20)=>new THREE.CylinderGeometry(a,b,h,s);
+function tex(w,h,draw,rep){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);
+  if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);}return t;}
+const stoneT=(a,b)=>tex(512,512,(g,w,h)=>{g.fillStyle="#2a2826";g.fillRect(0,0,w,h);
+  for(let y=0;y<8;y++){let x=-(y%2)*32;while(x<w){const bw=64+Math.random()*50,v=62+Math.random()*34|0;g.fillStyle=`rgb(${v},${v-3},${v-9})`;g.fillRect(x+2,y*64+2,bw-4,60);x+=bw;}}},[a,b]);
+const woodT=tex(512,256,(g,w,h)=>{g.fillStyle="#5c3920";g.fillRect(0,0,w,h);
+  for(let i=0;i<5;i++){g.fillStyle="rgba(15,8,3,.6)";g.fillRect(0,i*51,w,2.5);}
+  for(let i=0;i<280;i++){g.strokeStyle=`rgba(${30+Math.random()*30|0},${16+Math.random()*14|0},6,.32)`;g.lineWidth=Math.random()*1.4+.3;
+    const y=Math.random()*h;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(w*.3,y+Math.random()*6-3,w*.7,y+Math.random()*6-3,w,y);g.stroke();}},[2,1]);
+const parch=(w,h,draw)=>tex(w,h,g=>{const r=g.createRadialGradient(w/2,h/2,h*.2,w/2,h/2,w*.7);r.addColorStop(0,"#ecdab0");r.addColorStop(1,"#b99a5b");g.fillStyle=r;g.fillRect(0,0,w,h);draw&&draw(g,w,h);});
+
+/* ışık */
+S.add(new THREE.AmbientLight(0x3a4468,.6));
+const moonL=new THREE.DirectionalLight(0x9db4ff,.8);moonL.position.set(-10,14,6);moonL.castShadow=true;moonL.shadow.mapSize.set(1024,1024);
+Object.assign(moonL.shadow.camera,{left:-12,right:12,top:12,bottom:-12});S.add(moonL);
+const fl=[];
+function fire(x,y,z,size,inten){const m=mk(new THREE.SphereGeometry(size,10,10),new THREE.MeshBasicMaterial({color:0xffb347}),x,y,z);m.castShadow=false;m.scale.y=1.6;
+  const l=new THREE.PointLight(0xff9a3c,inten,16);l.position.set(x,y+.2,z);S.add(l);fl.push({l,m,b:inten,p:Math.random()*9});}
+
+/* gökyüzü: yıldız, ay, uzak kale */
+{const p=[];for(let i=0;i<1600;i++){const u=Math.random()*2-1,th=Math.random()*6.2832,q=Math.sqrt(1-u*u);if(u>.02)p.push(q*Math.cos(th)*200,u*200,q*Math.sin(th)*200);}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));S.add(new THREE.Points(g,new THREE.PointsMaterial({size:.7,fog:false})));
+ const moon=new THREE.Mesh(new THREE.SphereGeometry(5,32,32),new THREE.MeshBasicMaterial({color:0xf3ecd2,fog:false}));moon.position.set(-18,17,-70);S.add(moon);
+ const gl=tex(256,256,g=>{const r=g.createRadialGradient(128,128,10,128,128,128);r.addColorStop(0,"rgba(255,245,210,.6)");r.addColorStop(1,"rgba(255,245,210,0)");g.fillStyle=r;g.fillRect(0,0,256,256);});
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:gl,fog:false,transparent:true}));sp.scale.set(40,40,1);sp.position.copy(moon.position);S.add(sp);
+ const dk=new THREE.MeshStandardMaterial({color:0x0b0d1a,roughness:1}),win=new THREE.MeshBasicMaterial({color:0xffc060});
+ function tower(x,z,h,r){mk(Cy(r,r*1.05,h),dk,x,-1.7+h/2,z);mk(new THREE.ConeGeometry(r*1.3,r*2.2,12),dk,x,-1.7+h+r*1.1,z);
+  for(let i=0;i<3;i++){const w=mk(new THREE.PlaneGeometry(.5,.9),win,x+(Math.random()-.5)*r,-1.7+h*(.4+i*.17),z+r+.02);w.castShadow=false;}}
+ [[-30,-62,11,3],[-14,-58,8,2.4],[2,-66,14,3.4],[18,-60,9,2.6],[34,-64,12,3],[-44,-66,9,2.8]].forEach(a=>tower(...a));
+ mk(Bx(140,6,3),dk,0,.6,-58);}
+
+/* kale duvarı + zemin */
+{const f=mk(new THREE.PlaneGeometry(160,80),M(0xffffff,1,0,stoneT(16,8)),0,-1.7,-10);f.rotation.x=-Math.PI/2;f.castShadow=false;
+ mk(Bx(70,4,1.6),M(0xffffff,1,0,stoneT(14,1)),0,.3,-9.5);
+ for(let x=-33;x<=33;x+=3.2)mk(Bx(1.7,1.3,1.6),M(0xffffff,1,0,stoneT(1,1)),x,2.95,-9.5);}
+
+/* meşaleler */
+[-9.5,9.5].forEach(x=>{mk(Cy(.09,.12,1.8,8),M(0x2b1a0c),x,2.1,-8.4).rotation.z=x<0?.12:-.12;
+  mk(Cy(.18,.1,.35,10),M(0x3a2a1c,.5,.6),x+(x<0?.1:-.1),3.05,-8.4);fire(x+(x<0?.1:-.1),3.4,-8.4,.26,2.2);});
+
+/* masa */
+const desk=new THREE.Group();S.add(desk);const wd=M(0xffffff,.7,0,woodT);
+mk(Bx(15,.3,6.5),wd,0,0,0,desk);mk(Bx(15.3,.14,6.8),M(0x2f1c0e,.7),0,-.2,0,desk);
+[[-7,-3],[7,-3],[-7,3],[7,3]].forEach(([x,z])=>mk(Bx(.5,1.6,.5),wd,x,-.95,z,desk));
+mk(Bx(14,.2,.25),wd,0,-1.2,-3,desk);
+
+const hits=[];
+function item(g,id,tip){g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.userData={id,tip,grp:g};hits.push(o);}});}
+const grp=(x,z,ry,p=desk)=>{const g=new THREE.Group();g.position.set(x,.15,z);g.rotation.y=ry;p.add(g);return g;};
+const gold=M(0xc9a13a,.3,.9),leather=M(0x4a2414,.7),cream=M(0xe9dcb9,.9),dark=M(0x1a1a1f,.6);
+
+/* kitap (romanlar) */
+{const g=grp(-4.4,.6,.3);mk(Bx(2.5,.12,1.8),leather,0,.06,0,g);mk(Bx(2.3,.3,1.65),cream,.02,.27,0,g);mk(Bx(2.5,.12,1.8),leather,0,.48,0,g);
+ mk(Bx(1.9,.012,1.2),gold,0,.545,0,g);mk(Bx(.14,.012,.9),gold,0,.552,0,g);mk(Bx(.9,.012,.14),gold,0,.552,-.05,g);item(g,"kitap","Kitap - Romanlar");}
+/* parşömen (hakkımda) */
+{const g=grp(-1.1,2.1,-.08);const t=parch(512,320,(c,w,h)=>{c.fillStyle="rgba(60,40,20,.6)";for(let i=0;i<7;i++)c.fillRect(40,50+i*36,w-90-Math.random()*140,5);});
+ mk(Bx(2.6,.03,1.6),M(0xffffff,.9,0,t),0,.02,0,g);[-1.35,1.35].forEach(x=>{const r=mk(Cy(.13,.13,1.75,14),cream,x,.13,0,g);r.rotation.x=Math.PI/2;});item(g,"parsomen","Parşömen - Hakkımda");}
+/* harita (kanallar) */
+{const g=grp(.9,.7,.12);const t=parch(512,340,(c,w,h)=>{c.strokeStyle="#5a3d1c";c.lineWidth=3;
+  for(let i=0;i<6;i++){c.beginPath();c.ellipse(70+Math.random()*370,60+Math.random()*220,30+Math.random()*60,20+Math.random()*40,Math.random()*3,0,7);c.stroke();}
+  c.setLineDash([9,7]);c.beginPath();c.moveTo(80,260);c.bezierCurveTo(180,120,300,300,420,90);c.stroke();c.setLineDash([]);
+  c.strokeStyle="#8a1c14";c.lineWidth=7;c.beginPath();c.moveTo(405,75);c.lineTo(435,105);c.moveTo(435,75);c.lineTo(405,105);c.stroke();
+  c.strokeStyle="#3b2a14";c.lineWidth=2;c.strokeRect(10,10,w-20,h-20);});
+ mk(Bx(3,.03,2),M(0xffffff,.9,0,t),0,.02,0,g);item(g,"harita","Harita - Kanallar");}
+/* mühürlü mektup */
+{const g=grp(3.5,2.3,-.25);mk(Bx(1.8,.05,1.2),cream,0,.03,0,g);mk(Cy(.2,.2,.06,16),M(0x8b1a1a,.4),0,.08,0,g);item(g,"mektup","Mühürlü Mektup - İletişim");}
+/* altın kadeh (müzik) */
+{const g=grp(3,-.1,0);mk(Cy(.3,.34,.06),gold,0,.03,0,g);mk(Cy(.06,.06,.5),gold,0,.31,0,g);mk(Cy(.36,.2,.45,24),gold,0,.8,0,g);mk(Cy(.33,.33,.01,24),M(0x5a0d16,.3),0,1.0,0,g);item(g,"kadeh","Kadeh - Müzik");}
+/* kılıç (projeler) */
+{const g=grp(4.3,-1.4,.5);mk(Bx(4,.06,.34),M(0xb8bcc4,.25,.9),.7,.1,0,g);mk(Bx(.12,.1,1.1),gold,-1.35,.1,0,g);
+ const h=mk(Cy(.07,.07,.8,10),leather,-1.8,.1,0,g);h.rotation.z=Math.PI/2;mk(new THREE.SphereGeometry(.12,12,12),gold,-2.25,.1,0,g);item(g,"kilic","Kılıç - Projeler");}
+/* kalkan (youtube) */
+{const g=grp(-5.9,-2.1,.35);g.position.y=1.9;g.rotation.x=-.18;
+ const sh=new THREE.Shape();sh.moveTo(-1,1.2);sh.lineTo(1,1.2);sh.lineTo(1,0);sh.quadraticCurveTo(1,-1,0,-1.6);sh.quadraticCurveTo(-1,-1,-1,0);sh.closePath();
+ mk(new THREE.ExtrudeGeometry(sh,{depth:.16,bevelEnabled:true,bevelThickness:.04,bevelSize:.05,bevelSegments:2}),M(0x6e1812,.5,.3),0,0,0,g);
+ mk(Bx(.28,2.3,.05),gold,0,-.1,.23,g);mk(Bx(1.5,.28,.05),gold,0,.35,.23,g);item(g,"kalkan","Kalkan - YouTube");}
+
+/* süsler (tıklanmaz): kum saati, mumlar, karga, bira kupası, mürekkep */
+{const g=grp(-2.4,-1.1,0),gl=new THREE.MeshStandardMaterial({color:0xcfe8ff,transparent:true,opacity:.3,roughness:.1});
+ [0,1.5].forEach(y=>mk(Cy(.55,.55,.1),wd,0,y+.05,0,g));[-.42,.42].forEach(x=>[-.1,.1].forEach(()=>mk(Cy(.04,.04,1.5),M(0x3a2312),x,.8,0,g)));
+ mk(Cy(.4,.03,.6),gl,0,1.15,0,g);mk(Cy(.03,.4,.6),gl,0,.45,0,g);mk(Cy(.01,.3,.5),M(0xd9a441,.9),0,.35,0,g);}
+[[-3.4,-2.1,.9],[2.4,-2.3,1.2],[5.7,.6,.7]].forEach(([x,z,h])=>{const g=grp(x,z,0);mk(Cy(.3,.3,.06),gold,0,.03,0,g);mk(Cy(.14,.14,h,14),cream,0,.06+h/2,0,g);fire(x,.15+h+.2,z,.09,1.5);});
+{const g=grp(6.3,-1.9,-.5);const b=mk(new THREE.SphereGeometry(.36,16,12),dark,0,.45,0,g);b.scale.set(1,.9,1.5);
+ mk(new THREE.SphereGeometry(.2,12,12),dark,0,.85,.4,g);mk(new THREE.ConeGeometry(.07,.28,8),M(0x55555c),0,.82,.68,g).rotation.x=Math.PI/2;mk(Bx(.3,.05,.5),dark,0,.4,-.7,g);}
+{const g=grp(5.8,1.1,0);mk(Cy(.34,.31,.7),M(0x8a8f96,.4,.7),0,.35,0,g);const h=mk(new THREE.TorusGeometry(.2,.05,8,16),M(0x8a8f96,.4,.7),.4,.35,0,g);}
+{const g=grp(-6.3,1.9,0);mk(Cy(.2,.22,.3),dark,0,.15,0,g);const q=mk(Cy(.012,.03,1.8,6),M(0xf2ede0,.9),.4,.9,0,g);q.rotation.z=-.5;}
+
+/* etkileşim */
+const en=document.getElementById("enter"),tip=document.getElementById("tip"),panel=document.getElementById("panel"),back=document.getElementById("back");
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+let tx=0,ty=0,hover=null,focus=null;
+const camPos=new THREE.Vector3(0,4.2,11),camLook=new THREE.Vector3(0,2,0),curLook=new THREE.Vector3(0,2,0);
+function hl(g,on){g.traverse(m=>{if(m.isMesh&&m.material.emissive){if(m.material.userData.e===undefined)m.material.userData.e=m.material.emissive.getHex();
+  m.material.emissive.setHex(on?0x8a6a10:m.material.userData.e);}});}
+addEventListener("pointermove",e=>{mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);if(focus)return;tx=mouse.x;ty=mouse.y;
+  ray.setFromCamera(mouse,C);const h=ray.intersectObjects(hits)[0],g=h?h.object.userData.grp:null;
+  if(g!==hover){if(hover)hl(hover,false);if(g)hl(g,true);hover=g;}
+  document.body.style.cursor=g?"pointer":"default";
+  if(g){tip.textContent=h.object.userData.tip;tip.style.left=e.clientX+"px";tip.style.top=e.clientY+"px";}tip.style.opacity=g?1:0;});
+function openItem(g){
+  focus=g;hl(g,false);hover=null;tip.style.opacity=0;document.body.style.cursor="default";
+  const b=new THREE.Box3().setFromObject(g),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()),d=Math.max(s.x,s.z,s.y*.6)*1.05+2.6;
+  camPos.set(c.x+d*.3,c.y+d*.75,c.z+d*.9);camLook.set(c.x+d*.45,c.y,c.z);
+  const id=g.children[0].userData.id,data=CONTENT[id]||{title:"",items:[]};
+  document.getElementById("pt").textContent=data.title;const ul=document.getElementById("pl");ul.innerHTML="";
+  data.items.forEach(i=>{const li=document.createElement("li");li.textContent=i.t;
+    if(i.n){const sm=document.createElement("small");sm.textContent=i.n;li.appendChild(sm);}
+    if(i.u){li.className="lk";li.onclick=()=>window.open(i.u,"_blank","noopener");}ul.appendChild(li);});
+  panel.classList.add("on");back.classList.add("on");}
+function closeItem(){focus=null;panel.classList.remove("on");back.classList.remove("on");}
+addEventListener("click",e=>{if(!focus&&hover&&en.classList.contains("gone"))openItem(hover);});
+back.onclick=closeItem;addEventListener("keydown",e=>{if(e.key==="Escape")closeItem();});
+addEventListener("resize",()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();});
+
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+(function loop(t){requestAnimationFrame(loop);t*=.001;
+  if(!reduce)fl.forEach(f=>{const k=.85+Math.sin(t*9+f.p)*.07+Math.random()*.1;f.l.intensity=f.b*k;f.m.scale.set(k,1.6*k,k);});
+  if(!focus){camPos.set(tx*1.2,4.2+ty*.5,11);camLook.set(0,2,0);}
+  C.position.lerp(camPos,focus?.07:.04);curLook.lerp(camLook,.07);C.lookAt(curLook);R.render(S,C);})(0);
+
+/* giriş + müzik */
+const song=document.getElementById("song");
+function go(){en.classList.add("gone");song.volume=.4;song.play().catch(()=>{});}
+en.onclick=go;en.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")go();};
+document.getElementById("snd").onclick=()=>{song.muted=!song.muted;if(song.paused)song.play().catch(()=>{});};
+</script>
+</body>
+</html>
+
+
