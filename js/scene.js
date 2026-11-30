@@ -179,56 +179,132 @@ const gGeo = new T.PlaneGeometry(560, 400); gGeo.rotateX(-PI / 2); gGeo.translat
 for (let i = 0; i < gGeo.attributes.position.count; i++) gGeo.attributes.position.setY(i, gy(gGeo.attributes.position.getZ(i)));
 S.add(new T.Mesh(gGeo, M(0x4a4034, 1, 0, { map: stoneT(30, 24) })));
 const col = new T.Color(), chim = [], bend = z => Math.sin(z * .045) * 9;
-const wallColors = [0xcfc3a6, 0xbfb398, 0xb5a98e, 0xc9b99a, 0xa89d84, 0xd2c5a8];
-const roofColors = [0x71352a, 0x824234, 0x63332d, 0x57545a, 0x8b4a37, 0x4e4542];
-const trimMat = M(0x39271b, .95), doorMat = M(0x291b16, .95);
+const wallColors = [0xe6dcc0, 0xd9bf8a, 0xc9bca6, 0xd9b9a0, 0xeee6d2, 0xcdb78f];
+const roofColors = [0xa9553a, 0x8e4331, 0x7a3b2c, 0x5f5e66, 0x6b4a3a, 0x4c4a50];
+const thatchColors = [0xb89a5a, 0xa58b4e, 0x9a8250, 0xc2a766];
+const timberColors = [0x2d1b0f, 0x3b2414, 0x241810, 0x33200f];
+const shutterColors = [0x3d5a3a, 0x6a2a22, 0x2f4a66, 0x5a3a1c];
 const windowDark = M(0x211a18, .65), windowGlow = M(0xf0a34c, .45, .05, { emissive: 0x6b3210 });
-const houses = [];
-function makeHouse(x, z, w, d, h, roofH, wallHex, roofHex, rot, style) {
-  const base = gy(z) + .055;
-  const g = new T.Group();
-  g.position.set(x, base, z);
-  g.rotation.y = rot;
-  S.add(g);
-  const wallMat = M(wallHex, .96), roofMat = M(roofHex, .9);
-  // Solid wall shell and raised stone footing: bottom always meets local ground.
-  mk(Bx(w, h, d), wallMat, 0, h / 2, 0, g);
-  mk(Bx(w + .12, .18, d + .12), trimMat, 0, .09, 0, g);
-  // Two independent pitched roof slopes, ridge parallel to the street.
-  const half = w * .52, slopeLen = Math.sqrt(half * half + roofH * roofH);
-  const angle = Math.atan2(roofH, half);
-  const left = mk(Bx(slopeLen + .18, .18, d + .42), roofMat, -half / 2, h + roofH / 2, 0, g);
-  left.rotation.z = angle;
-  const right = mk(Bx(slopeLen + .18, .18, d + .42), roofMat, half / 2, h + roofH / 2, 0, g);
-  right.rotation.z = -angle;
-  // Ridge cap and visible timber gable trim.
-  mk(Bx(.16, .16, d + .48), trimMat, 0, h + roofH + .035, 0, g);
-  mk(Bx(.12, h + .08, .13), trimMat, -w / 2 + .09, h / 2, d / 2 + .075, g);
-  mk(Bx(.12, h + .08, .13), trimMat, w / 2 - .09, h / 2, d / 2 + .075, g);
-  // Front door and windows, all on the same face.
-  const doorW = Math.max(.48, w * .22), doorH = h * .66;
-  mk(Bx(doorW, doorH, .09), doorMat, 0, doorH / 2 + .08, d / 2 + .065, g);
-  mk(Sp(.045), gold, doorW * .32, doorH * .52, d / 2 + .13, g);
-  const winW = Math.max(.38, w * .19), winH = Math.max(.48, h * .28);
-  [-1, 1].forEach(side => {
-    const wx = side * w * .29, wy = h * .62;
-    mk(Bx(winW + .16, winH + .16, .10), trimMat, wx, wy, d / 2 + .07, g);
-    mk(Bx(winW, winH, .11), style % 3 === 0 ? windowDark : windowGlow, wx, wy, d / 2 + .13, g);
-    mk(Bx(.055, winH, .025), trimMat, wx, wy, d / 2 + .20, g);
-    mk(Bx(winW, .055, .025), trimMat, wx, wy, d / 2 + .20, g);
-  });
-  // Small chimney set on roof, with smoke anchor at the chimney mouth.
-  if (style % 3 !== 1) {
-    const cx = w * .28, cz = -d * .18, ch = .65 + (style % 4) * .12;
-    mk(Bx(.38, ch, .42), trimMat, cx, h + roofH * .55 + ch * .35, cz, g);
-    mk(Bx(.48, .10, .5), M(0x4a3930, 1), cx, h + roofH * .55 + ch * .72, cz, g);
-    chim.push([x + cx * Math.cos(rot), base + h + roofH * .55 + ch + 1.0, z - cx * Math.sin(rot) + cz]);
+
+/* ---- Orta çağ evleri: ahşap iskeletli cephe, çıkmalı üst kat, dik çatı, taş temel ----
+   Tüm parçalar malzeme başına tek geometride birleştirilir (yüzlerce ev için hafif kalır). */
+const plasterT = tex(256, 256, (g, w, h) => { g.fillStyle = "#e9e9e9"; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(${rnd() < .5 ? "90,70,40" : "255,255,255"},${rnd() * .09})`; g.beginPath(); g.arc(rnd() * w, rnd() * h, rr(6, 34), 0, 7); g.fill(); }
+  for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(0,0,0,${rnd() * .07})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); } }, [1, 1]);
+const timberT = tex(128, 128, (g, w, h) => { g.fillStyle = "#d2d2d2"; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 90; i++) { g.strokeStyle = `rgba(0,0,0,${rr(.08, .3)})`; g.lineWidth = rr(.5, 2); const x = rnd() * w; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + rr(-6, 6), h * .3, x + rr(-6, 6), h * .6, x + rr(-4, 4), h); g.stroke(); } }, [1, 1]);
+const tileT = tex(128, 128, (g, w, h) => { g.fillStyle = "#8a8a8a"; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < 8; y++) { for (let x = -(y % 2) * 8; x < w; x += 16) { const v = 150 + rnd() * 70 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x + 1, y * 16, 14, 14); g.fillStyle = "rgba(0,0,0,.4)"; g.fillRect(x + 1, y * 16 + 13, 14, 3); } } }, [1, 1]);
+const thatchT = tex(128, 128, (g, w, h) => { g.fillStyle = "#b4b4b4"; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 420; i++) { const v = 110 + rnd() * 120 | 0; g.strokeStyle = `rgba(${v},${v},${v},.8)`; g.lineWidth = rr(.6, 1.8); const x = rnd() * w, y = rnd() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rr(-3, 3), y + rr(8, 22)); g.stroke(); }
+  g.fillStyle = "rgba(0,0,0,.18)"; for (let y = 20; y < h; y += 32) g.fillRect(0, y, w, 3); }, [1, 1]);
+const hm = (map, r, o) => new T.MeshStandardMaterial(Object.assign({ map, color: 0xffffff, roughness: r, metalness: 0, vertexColors: true }, o || {}));
+const hPlaster = hm(plasterT, .95), hTimber = hm(timberT, .9), hStone = hm(stoneT(1, 1), .98, { emissive: 0x2a2620 }), hTile = hm(tileT, .85), hThatch = hm(thatchT, 1);
+
+/* Birim üçgen prizma (genişlik 1, yükseklik 1, uzunluk 1; tabanı y=0) — rof() ölçekleyerek çatı yapar. */
+const gable = (() => { const sh = new T.Shape(); sh.moveTo(-.5, 0); sh.lineTo(.5, 0); sh.lineTo(0, 1); sh.closePath();
+  const g = new T.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false }); g.translate(0, 0, -.5); g.computeVertexNormals(); return g; })();
+const hb = new Map(), UB = new T.BoxGeometry(1, 1, 1), HM = new T.Matrix4(), FM = new T.Matrix4();
+const _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _p = new T.Vector3(), _s = new T.Vector3(), _c = new T.Color();
+function put(geo, mat, tint, sx, sy, sz, x, y, z, rx, ry, rz, uv) {
+  _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx || 0, ry || 0, rz || 0)), _s.set(sx, sy, sz));
+  const g = geo.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(HM, FM).multiply(_m));
+  let b = hb.get(mat); if (!b) { b = { pos: [], nor: [], uv: [], col: [], idx: [], n: 0 }; hb.set(mat, b); }
+  const P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, su = uv ? uv[0] : 1, sv = uv ? uv[1] : 1;
+  if (mat.vertexColors) _c.setHex(tint);
+  for (let i = 0; i < P.count; i++) {
+    b.pos.push(P.getX(i), P.getY(i), P.getZ(i)); b.nor.push(N.getX(i), N.getY(i), N.getZ(i)); b.uv.push(U.getX(i) * su, U.getY(i) * sv);
+    if (mat.vertexColors) b.col.push(_c.r, _c.g, _c.b);
   }
-  houses.push(g);
+  if (g.index) for (let i = 0; i < g.index.count; i++) b.idx.push(g.index.getX(i) + b.n); else for (let i = 0; i < P.count; i++) b.idx.push(i + b.n);
+  b.n += P.count;
+}
+const bx = (mat, tint, sx, sy, sz, x, y, z, rx, ry, rz, uv) => put(UB, mat, tint, sx, sy, sz, x, y, z, rx, ry, rz, uv);
+const setFace = (x, z, ry) => FM.makeRotationY(ry || 0).setPosition(x, 0, z);
+function flushHouses() {
+  hb.forEach((b, mat) => {
+    const g = new T.BufferGeometry();
+    g.setAttribute("position", new T.Float32BufferAttribute(b.pos, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(b.nor, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(b.uv, 2));
+    if (mat.vertexColors) g.setAttribute("color", new T.Float32BufferAttribute(b.col, 3));
+    g.setIndex(new T.BufferAttribute(new Uint32Array(b.idx), 1));
+    const m = new T.Mesh(g, mat); m.receiveShadow = true; S.add(m);
+  }); hb.clear();
 }
 
-// Rebuilt street plan: consistent rows, staggered blocks and a broad central avenue.
-// Every house samples the actual ground height at its own position, avoiding buried bases.
+/* Ahşap iskelet: yüzey z=0 düzleminde, dışa bakar. W genişlik, H yükseklik, y0 alt. */
+function frame(W, H, y0, tc) {
+  const r = (sx, sy, x, y) => bx(hTimber, tc, sx, sy, .12, x, y, .06);
+  r(W + .02, .15, 0, y0 + .075); r(W + .02, .15, 0, y0 + H - .075);
+  r(.15, H, -W / 2 + .075, y0 + H / 2); r(.15, H, W / 2 - .075, y0 + H / 2);
+  const n = Math.max(1, Math.round(W / 1.15) - 1);
+  for (let i = 1; i <= n; i++) r(.1, H, -W / 2 + W * i / (n + 1), y0 + H / 2);
+  [-1, 1].forEach(sd => { const x0 = sd * (W / 2 - .1), x1 = sd * (W / 2 - W * .22), dx = x1 - x0, dy = H - .3, L = Math.hypot(dx, dy);
+    bx(hTimber, tc, L, .1, .1, (x0 + x1) / 2, y0 + .15 + dy / 2, .06, 0, 0, Math.atan2(dy, dx)); });
+}
+function win(u, v, ww, wh, lit, tc, shutter) {
+  bx(hTimber, tc, ww + .2, wh + .2, .1, u, v, .08);
+  bx(lit ? windowGlow : windowDark, 0, ww, wh, .06, u, v, .12);
+  bx(hTimber, tc, .05, wh, .03, u, v, .16); bx(hTimber, tc, ww, .05, .03, u, v, .16);
+  bx(hTimber, tc, ww + .34, .09, .22, u, v - wh / 2 - .13, .15);
+  if (shutter) [-1, 1].forEach(sd => bx(hTimber, shutter, ww * .46, wh, .05, u + sd * (ww / 2 + ww * .23 + .11), v, .11));
+}
+
+function makeHouse(x, z, w, d, h, roofH, wallHex, roofHex, rot, style) {
+  HM.compose(_p.set(x, gy(z) + .02, z), _q.setFromEuler(_e.set(0, rot, 0)), _s.set(1, 1, 1)); FM.identity();
+  const two = style % 3 !== 0, thatch = style % 4 === 0, tc = timberColors[style % timberColors.length];
+  const h1 = two ? 2.1 : 2.4, h2 = two ? 1.85 : 0, y0 = .5, y1 = y0 + h1, top = y1 + h2;
+  const wu = two ? w + .36 : w, du = two ? d + .5 : d, zu = two ? .25 : 0, zf = zu + du / 2;
+  // taş temel + zemin kat
+  bx(hStone, 0xffffff, w + .14, .6, d + .14, 0, .3, 0, 0, 0, 0, [2, 1]);
+  bx(hPlaster, wallHex, w, h1, d, 0, y0 + h1 / 2, 0);
+  if (two) {
+    bx(hPlaster, wallHex, wu, h2, du, 0, y1 + h2 / 2, zu);
+    bx(hTimber, tc, wu + .04, .2, du + .04, 0, y1 + .1, zu);
+    [-1, 0, 1].forEach(k => bx(hTimber, tc, .13, .3, .45, k * (w / 2 - .3), y1 - .15, d / 2 + .2));
+  }
+  // cepheler: ön + iki yan
+  const faces = [[0, d / 2, 0, w, y0, h1], [-w / 2, 0, -PI / 2, d, y0, h1], [w / 2, 0, PI / 2, d, y0, h1]];
+  if (two) faces.push([0, zf, 0, wu, y1, h2], [-wu / 2, zu, -PI / 2, du, y1, h2], [wu / 2, zu, PI / 2, du, y1, h2]);
+  faces.forEach(f => { setFace(f[0], f[1], f[2]); frame(f[3], f[5], f[4], tc); });
+  // ön cephe: kapı + pencereler
+  const sh = style % 5 < 3 ? shutterColors[style % shutterColors.length] : 0, lit = k => (style * 7 + k) % 3 !== 0;
+  setFace(0, d / 2, 0);
+  const dw = .8, dh = 1.6;
+  bx(hTimber, 0x1f130b, dw, dh, .09, 0, y0 + dh / 2, .1); bx(hTimber, tc, dw + .3, .17, .14, 0, y0 + dh + .08, .09);
+  [-1, 1].forEach(sd => bx(hTimber, tc, .13, dh, .14, sd * (dw / 2 + .07), y0 + dh / 2, .09));
+  bx(hStone, 0xffffff, dw + .5, .14, .45, 0, y0 - .02, .25);
+  [-1, 1].forEach((sd, k) => win(sd * w * .33, y0 + h1 * .6, .46, .56, lit(k), tc, sh));
+  if (two) { setFace(0, zf, 0); [-1, 1].forEach((sd, k) => win(sd * wu * .28, y1 + h2 * .55, .46, .56, lit(k + 2), tc, sh)); }
+  // yan pencereler
+  [-1, 1].forEach(sd => { setFace(sd * w / 2, 0, sd * PI / 2); win(0, y0 + h1 * .6, .42, .5, false, tc, 0);
+    if (two) { setFace(sd * wu / 2, zu, sd * PI / 2); win(0, y1 + h2 * .55, .42, .5, false, tc, 0); } });
+  FM.identity();
+  // dik çatı + kabaran saçak
+  const half = wu / 2 + .3, rise = roofH + .12, L = Math.hypot(half, rise), ang = Math.atan2(rise, half), th = thatch ? .4 : .2;
+  const rMat = thatch ? hThatch : hTile, rTint = thatch ? thatchColors[style % thatchColors.length] : roofHex, rl = du + .7;
+  bx(rMat, rTint, L + .1, th, rl, -half / 2, top + (roofH - .12) / 2, zu, 0, 0, ang, [3, 2]);
+  bx(rMat, rTint, L + .1, th, rl, half / 2, top + (roofH - .12) / 2, zu, 0, 0, -ang, [3, 2]);
+  bx(hTimber, tc, .18, .16, rl + .1, 0, top + roofH + .06, zu);
+  // alınlık: sıvalı üçgen + kiriş + payanda
+  const gh = roofH * (wu / 2) / half - .04;
+  put(gable, hPlaster, wallHex, wu, gh, .14, 0, top, zf - .07, 0, 0, 0);
+  put(gable, hPlaster, wallHex, wu, gh, .14, 0, top, zu - du / 2 + .07, 0, 0, 0);
+  bx(hTimber, tc, .13, gh, .1, 0, top + gh / 2, zf + .04); bx(hTimber, tc, wu * .55, .11, .1, 0, top + gh * .42, zf + .04);
+  [-1, 1].forEach(sd => bx(hTimber, tc, L + .2, .24, .08, sd * half / 2 * -1, top + (roofH - .12) / 2 + .02, zf + .36, 0, 0, sd * ang));
+  // taş baca
+  if (style % 3 !== 1) {
+    const cx = wu * .26, cz = zu - du * .18, ch = roofH + .95;
+    bx(hStone, 0xd8cfc0, .55, ch, .6, cx, top - .2 + ch / 2, cz, 0, 0, 0, [1, 2]);
+    bx(hStone, 0x8a8174, .72, .12, .76, cx, top - .2 + ch + .06, cz);
+    chim.push([x + cx * Math.cos(rot) + cz * Math.sin(rot), gy(z) + top + roofH + 1.5, z - cx * Math.sin(rot) + cz * Math.cos(rot)]);
+  }
+  // han tabelası (bazı evlerde)
+  if (style % 5 === 1) {
+    bx(hTimber, tc, .07, .07, .65, w * .38, y0 + h1 * .8, d / 2 + .32); bx(hTimber, [0x8a2a20, 0xc9a24a, 0x2f4a66][style % 3], .05, .4, .46, w * .38, y0 + h1 * .8 - .26, d / 2 + .42);
+  }
+}
+
+// Sokak planı: sıralı, kaydırılmış bloklar ve geniş orta cadde; her ev kendi zemin yüksekliğine oturur.
 let houseIndex = 0;
 for (let row = 0; row < 10; row++) {
   const z = -48 - row * 15.2;
@@ -237,23 +313,20 @@ for (let row = 0; row < 10; row++) {
     const x = -108 + colIndex * 10.2 + offset;
     const roadX = bend(z);
     if (Math.abs(x - roadX) < 8.5) continue;
-    if (Math.hypot(x + 24, z + 100) < 22) continue; // cathedral clearance
-    if (Math.hypot(x - 54, z + 168) < 31) continue; // castle clearance
+    if (Math.hypot(x + 24, z + 100) < 22) continue; // katedral boşluğu
+    if (Math.hypot(x - 54, z + 168) < 31) continue; // kale boşluğu
     if (Math.abs(x) > 102 && row < 2) continue;
-    const w = rr(3.0, 4.3), d = rr(3.4, 4.8);
-    const h = rr(2.5, 3.35), roofH = rr(1.45, 2.05);
+    const w = rr(3.4, 4.5), d = rr(3.7, 5.0), roofH = rr(2.3, 3.2);
     const wi = wallColors[houseIndex % wallColors.length];
     const ri = roofColors[(houseIndex * 5 + row) % roofColors.length];
-    const rotation = rr(-.08, .08);
-    makeHouse(x, z, w, d, h, roofH, wi, ri, rotation, houseIndex++);
+    makeHouse(x, z, w, d, 0, roofH, wi, ri, rr(-.08, .08), houseIndex++);
   }
 }
+flushHouses();
+
 const sone = M(0xffffff, .95, 0, { map: stoneT(2, 4), color: 0xcfc6b6, emissive: 0x3a342c }), slate = M(0x3a3f4a, .85), reds = M(0x7a2a20, .85);
 function tb(geo, k = 8) { const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)); let u, v; if (ax > .5) { u = p.getZ(i); v = p.getY(i); } else if (ay > .5) { u = p.getX(i); v = p.getZ(i); } else { u = p.getX(i); v = p.getY(i); } uv.setXY(i, u / k, v / k); } return geo; }
 const soneW = M(0xffffff, .95, 0, { map: stoneT(1, 1), color: 0xcfc6b6, emissive: 0x3a342c }), soneC = M(0xffffff, .95, 0, { map: stoneT(5, 3), color: 0xcfc6b6, emissive: 0x3a342c }), slateT = M(0x5a606e, .85, 0, { map: roofT }), darkW = M(0x100d0c, 1);
-/* Birim üçgen prizma (genişlik 1, yükseklik 1, uzunluk 1; tabanı y=0) — rof() ölçekleyerek çatı yapar. */
-const gable = (() => { const sh = new T.Shape(); sh.moveTo(-.5, 0); sh.lineTo(.5, 0); sh.lineTo(0, 1); sh.closePath();
-  const g = new T.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false }); g.translate(0, 0, -.5); g.computeVertexNormals(); return g; })();
 const spire = (g, x, y, z, r, h, mat) => mk(new T.ConeGeometry(r, h, 8).translate(0, h / 2, 0), mat || slate, x, y, z, g);
 { /* katedral */
   const g = new T.Group(); g.position.set(-24, gy(-100), -100); S.add(g);

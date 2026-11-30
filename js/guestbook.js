@@ -76,20 +76,35 @@
     });
   }
 
+  /* Supabase ulaşılamazsa / tablo yoksa notlar bu tarayıcıda yerel olarak saklanır; defter yine çalışır. */
+  const LS = "vynther_guestbook_local";
+  const localRead = () => { try { return JSON.parse(localStorage.getItem(LS) || "[]"); } catch (_) { return []; } };
+  const localAdd = row => { try { const a = localRead(); a.unshift(row); localStorage.setItem(LS, JSON.stringify(a.slice(0, 40))); return true; } catch (_) { return false; } };
+  async function reason(res, err) {
+    if (!res) return "internet/CORS bağlantısı kurulamadı";
+    let j = {}; try { j = await res.json(); } catch (_) {}
+    if (res.status === 404 || j.code === "PGRST205" || j.code === "42P01") return "guestbook_notes tablosu yok (SUPABASE-GUESTBOOK.sql çalıştırılmamış)";
+    if (res.status === 401 || res.status === 403 || j.code === "42501") return "yetki hatası (RLS politikası/anahtar)";
+    return "HTTP " + res.status + (j.message ? " · " + j.message : "");
+  }
+
   async function load() {
     if (!configured) {
       status.textContent = "Ortak defter bağlantısı yapılandırılmamış.";
       return;
     }
+    let res = null;
     try {
-      const res = await fetch(cfg.url.replace(/\/$/, "") +
+      res = await fetch(cfg.url.replace(/\/$/, "") +
         "/rest/v1/guestbook_notes?select=id,name,message,created_at&order=created_at.desc&limit=40",
         { headers: headers() });
       if (!res.ok) throw new Error("load");
       render(await res.json());
       status.textContent = "En yeni notlar önce gösterilir · Bir nota dokun, oku";
     } catch (_) {
-      status.textContent = "Notlar yüklenemedi. Supabase SQL kurulumunu ve bağlantıyı kontrol et.";
+      const why = await reason(res);
+      render(localRead());
+      status.textContent = "Ortak defter kapalı (" + why + "). Notların şimdilik bu tarayıcıda saklanıyor.";
     }
   }
 
@@ -101,8 +116,9 @@
     if (!name || !message) { status.textContent = "İsim ve not alanlarını doldur."; return; }
     submit.disabled = true;
     status.textContent = "Notun duvara ekleniyor…";
+    let res = null;
     try {
-      const res = await fetch(cfg.url.replace(/\/$/, "") + "/rest/v1/guestbook_notes",
+      res = await fetch(cfg.url.replace(/\/$/, "") + "/rest/v1/guestbook_notes",
         { method: "POST", headers: headers({ Prefer: "return=minimal" }),
           body: JSON.stringify({ name, message }) });
       if (!res.ok) throw new Error("insert");
@@ -110,7 +126,11 @@
       status.textContent = "Notun duvara yapıştırıldı!";
       await load();
     } catch (_) {
-      status.textContent = "Not kaydedilemedi. Supabase SQL kurulumunu kontrol et.";
+      const why = await reason(res);
+      if (localAdd({ name, message, created_at: new Date().toISOString() })) {
+        messageInput.value = ""; render(localRead());
+        status.textContent = "Ortak defter kapalı (" + why + "). Notun bu tarayıcıya yapıştırıldı.";
+      } else status.textContent = "Not kaydedilemedi: " + why;
     } finally { submit.disabled = false; }
   });
   load();
