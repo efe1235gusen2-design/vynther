@@ -105,18 +105,26 @@ function item(g, id) {                                                          
 /* Sütuna çakılmış küçük ziyaretçi notu panosu: tıklanınca ortak duvar defteri açılır. */
 {
   // Panoyu sol sütunun kameraya bakan yüzüne, görünür yüksekliğe taşı.
-  const g = grp(-11.25, -4.72, 0);
-  g.position.y = 2.75;
-  const boardMat = M(0x3b2414, .9), paperMat = M(0xffffff, .95, 0, { map: paperT("#e5d4a5") });
-  mk(Bx(1.32, 1.12, .14), boardMat, 0, 0, 0, g);
-  mk(Bx(1.22, 1.02, .035), gold, 0, 0, .09, g);
-  mk(new T.PlaneGeometry(1.10, .90), paperMat, 0, .015, .116, g);
-  mk(Sp(.085), wax, 0, .39, .16, g);
+  const g = grp(-11.25, -4.55, 0);
+  g.position.y = 3.35;
+  const boardMat = M(0x2b160f, .9), paperMat = M(0xffffff, .95, 0, { map: paperT("#ead9ad") });
+  mk(Bx(2.05, 1.78, .18), boardMat, 0, 0, 0, g);
+  mk(Bx(1.91, 1.64, .045), gold, 0, 0, .115, g);
+  mk(new T.PlaneGeometry(1.78, 1.50), paperMat, 0, -.035, .145, g);
+  const labelTex = tex(512, 128, (c, w, h) => {
+    c.clearRect(0, 0, w, h);
+    c.fillStyle = "#6b1119"; c.fillRect(0, 0, w, h);
+    c.fillStyle = "#f1d58e"; c.font = "bold 48px Georgia"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText("NOT BIRAK", w / 2, h / 2);
+  });
+  const labelMat = new T.MeshBasicMaterial({ map: labelTex, transparent: false, toneMapped: false });
+  mk(new T.PlaneGeometry(1.45, .36), labelMat, 0, .47, .18, g);
+  mk(Sp(.10), wax, 0, .69, .19, g);
   const lineMat = M(0x7a5b32, .95);
-  [-.24, -.10, .04, .18].forEach((y, i) => mk(Bx(.72 - (i % 2) * .1, .02, .014), lineMat, 0, y, .145, g));
-  // Büyük, görünmez tıklama yüzeyi: küçük süs parçalarına tam isabet şartını kaldırır.
+  [-.12, -.27, -.42].forEach((y, i) => mk(Bx(1.05 - (i % 2) * .14, .025, .014), lineMat, 0, y, .18, g));
+  // Geniş görünmez hit alanı, çerçevenin tamamından tıklanabilsin.
   const hitMat = new T.MeshBasicMaterial({ transparent: true, opacity: 0, colorWrite: false, depthWrite: false, side: T.DoubleSide });
-  mk(new T.PlaneGeometry(1.55, 1.38), hitMat, 0, 0, .19, g);
+  mk(new T.PlaneGeometry(2.25, 2.0), hitMat, 0, 0, .24, g);
   item(g, "wallnote");
 }
 
@@ -167,30 +175,76 @@ const gy = z => -6 + Math.max(0, -z - 34) * .032, dm = new T.Object3D();
 const gGeo = new T.PlaneGeometry(560, 400); gGeo.rotateX(-PI / 2); gGeo.translate(0, 0, -200);
 for (let i = 0; i < gGeo.attributes.position.count; i++) gGeo.attributes.position.setY(i, gy(gGeo.attributes.position.getZ(i)));
 S.add(new T.Mesh(gGeo, M(0x4a4034, 1, 0, { map: stoneT(30, 24) })));
-const NH = 620, col = new T.Color(), winP = [], chim = [], bend = z => Math.sin(z * .045) * 9;
-const facT = tex(128, 128, (g, w, h) => { g.fillStyle = "#d6c9ac"; g.fillRect(0, 0, w, h); for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(80,60,40,${rnd() * .13})`; g.fillRect(rnd() * w, rnd() * h, 3, 3); }
-  g.strokeStyle = "#2e1f14"; g.lineWidth = 7; g.strokeRect(3, 3, w - 6, h - 6); g.lineWidth = 5; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
-  g.lineWidth = 4; g.beginPath(); g.moveTo(6, h / 2 - 4); g.lineTo(34, 8); g.moveTo(w - 6, h / 2 - 4); g.lineTo(w - 34, 8); g.stroke();
-  [[16, 68], [86, 68], [16, 12], [86, 12]].forEach(([x, y], i) => { if (i > 1 && rnd() < .5) return; g.fillStyle = "#1d1a1c"; g.fillRect(x, y, 26, 34); g.strokeStyle = "#2e1f14"; g.lineWidth = 3; g.strokeRect(x, y, 26, 34); g.beginPath(); g.moveTo(x + 13, y); g.lineTo(x + 13, y + 34); g.stroke(); g.fillStyle = "#5b3a22"; g.fillRect(x - 6, y, 6, 34); g.fillRect(x + 26, y, 6, 34); }); });
-const roofT = tex(128, 128, (g, w, h) => { g.fillStyle = "#9a9a9a"; g.fillRect(0, 0, w, h); for (let r = 0; r < 16; r++) for (let c = -1; c < 9; c++) { const v = 140 + rnd() * 70 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(c * 16 + (r % 2) * 8, r * 8, 15, 8); g.fillStyle = "rgba(0,0,0,.5)"; g.fillRect(c * 16 + (r % 2) * 8, r * 8 + 7, 15, 1); g.fillRect(c * 16 + (r % 2) * 8 + 15, r * 8, 1, 8); } }, [2, 2]);
-const gsh = new T.Shape(); gsh.moveTo(-.5, 0); gsh.lineTo(.5, 0); gsh.lineTo(0, 1); gsh.closePath(); const gable = new T.ExtrudeGeometry(gsh, { depth: 1, bevelEnabled: false }); gable.translate(0, 0, -.5);
-const bodies = new T.InstancedMesh(Bx(1, 1, 1).translate(0, .5, 0), M(0xffffff, .95, 0, { map: facT }), NH * 2), roofs = new T.InstancedMesh(gable, M(0xffffff, .9, 0, { map: roofT, side: T.DoubleSide }), NH), chims = new T.InstancedMesh(Bx(1, 1, 1).translate(0, .5, 0), M(0x6a6258, 1), NH);
-const wall = [0xcfc3a6, 0xbfb398, 0xb5a98e, 0xc9b99a, 0xa89d84, 0xd2c5a8], rf = [0x8a4a3a, 0x7a3a30, 0x946050, 0x6a3a34, 0x5a5d68, 0x80503c];
-const put = (m, i, x, y, z, ry, sx, sy, sz, c) => { dm.position.set(x, y, z); dm.rotation.set(0, ry, 0); dm.scale.set(sx, sy, sz); dm.updateMatrix(); m.setMatrixAt(i, dm.matrix); if (c) m.setColorAt(i, c); };
-let nb = 0, nr = 0, nc = 0;
-for (let gz = -46; gz > -196 && nr < NH; gz -= 7.2) for (let gx = -110; gx < 110 && nr < NH; gx += 7.2) {
-  const x = gx + rr(-.22, .22), z = gz + rr(-.22, .22);
-  if (rnd() < .12 || Math.abs(x - bend(z)) < 2.6 || (Math.abs(x) < 15 && z < -76 && z > -94) || Math.hypot(x + 24, z + 100) < 17 || Math.hypot(x - 52, z + 168) < 24) continue;
-  const w = rr(2.0, 2.7), d = rr(2.2, 3.0), h1 = rr(1.9, 2.35), h2 = rnd() < .55 ? rr(1.25, 1.75) : 0, y = gy(z) + .22, th = rr(-.15, .15), H = h1 + h2, cw = col.clone().setHex(wall[rnd() * wall.length | 0]), cr = col.clone().setHex(rf[rnd() * rf.length | 0]);
-  put(bodies, nb++, x, y, z, th, w, h1, d, cw); if (h2) put(bodies, nb++, x, y + h1, z, th, w * 1.1, h2, d * 1.08, cw);
-  const alongZ = d >= w, span = (alongZ ? w : d) * (h2 ? 1.28 : 1.16), len = (alongZ ? d : w) * (h2 ? 1.2 : 1.1), rh = span * rr(.55, .85);
-  put(roofs, nr++, x, y + H, z, th + (alongZ ? 0 : PI / 2), span, rh, len, cr);
-  if (rnd() < .4) { const cy = y + H + rh * .35; put(chims, nc++, x + w * .25 * Math.cos(th), cy, z - w * .25 * Math.sin(th), th, .45, rr(1.1, 1.8), .45); if (rnd() < .3) chim.push([x + w * .25, cy + 1.9, z]); }
-  winP.push(x + rr(-w / 3, w / 3), y + h1 * .55, z + d / 2 + .05); if (h2 && rnd() < .7) winP.push(x + rr(-w / 3, w / 3), y + h1 + h2 * .5, z + d * .54 + .05);
+const col = new T.Color(), chim = [], bend = z => Math.sin(z * .045) * 9;
+const wallColors = [0xcfc3a6, 0xbfb398, 0xb5a98e, 0xc9b99a, 0xa89d84, 0xd2c5a8];
+const roofColors = [0x71352a, 0x824234, 0x63332d, 0x57545a, 0x8b4a37, 0x4e4542];
+const trimMat = M(0x39271b, .95), doorMat = M(0x291b16, .95);
+const windowDark = M(0x211a18, .65), windowGlow = M(0xf0a34c, .45, .05, { emissive: 0x6b3210 });
+const houses = [];
+function makeHouse(x, z, w, d, h, roofH, wallHex, roofHex, rot, style) {
+  const base = gy(z) + .055;
+  const g = new T.Group();
+  g.position.set(x, base, z);
+  g.rotation.y = rot;
+  S.add(g);
+  const wallMat = M(wallHex, .96), roofMat = M(roofHex, .9);
+  // Solid wall shell and raised stone footing: bottom always meets local ground.
+  mk(Bx(w, h, d), wallMat, 0, h / 2, 0, g);
+  mk(Bx(w + .12, .18, d + .12), trimMat, 0, .09, 0, g);
+  // Two independent pitched roof slopes, ridge parallel to the street.
+  const half = w * .52, slopeLen = Math.sqrt(half * half + roofH * roofH);
+  const angle = Math.atan2(roofH, half);
+  const left = mk(Bx(slopeLen + .18, .18, d + .42), roofMat, -half / 2, h + roofH / 2, 0, g);
+  left.rotation.z = angle;
+  const right = mk(Bx(slopeLen + .18, .18, d + .42), roofMat, half / 2, h + roofH / 2, 0, g);
+  right.rotation.z = -angle;
+  // Ridge cap and visible timber gable trim.
+  mk(Bx(.16, .16, d + .48), trimMat, 0, h + roofH + .035, 0, g);
+  mk(Bx(.12, h + .08, .13), trimMat, -w / 2 + .09, h / 2, d / 2 + .075, g);
+  mk(Bx(.12, h + .08, .13), trimMat, w / 2 - .09, h / 2, d / 2 + .075, g);
+  // Front door and windows, all on the same face.
+  const doorW = Math.max(.48, w * .22), doorH = h * .66;
+  mk(Bx(doorW, doorH, .09), doorMat, 0, doorH / 2 + .08, d / 2 + .065, g);
+  mk(Sp(.045), gold, doorW * .32, doorH * .52, d / 2 + .13, g);
+  const winW = Math.max(.38, w * .19), winH = Math.max(.48, h * .28);
+  [-1, 1].forEach(side => {
+    const wx = side * w * .29, wy = h * .62;
+    mk(Bx(winW + .16, winH + .16, .10), trimMat, wx, wy, d / 2 + .07, g);
+    mk(Bx(winW, winH, .11), style % 3 === 0 ? windowDark : windowGlow, wx, wy, d / 2 + .13, g);
+    mk(Bx(.055, winH, .025), trimMat, wx, wy, d / 2 + .20, g);
+    mk(Bx(winW, .055, .025), trimMat, wx, wy, d / 2 + .20, g);
+  });
+  // Small chimney set on roof, with smoke anchor at the chimney mouth.
+  if (style % 3 !== 1) {
+    const cx = w * .28, cz = -d * .18, ch = .65 + (style % 4) * .12;
+    mk(Bx(.38, ch, .42), trimMat, cx, h + roofH * .55 + ch * .35, cz, g);
+    mk(Bx(.48, .10, .5), M(0x4a3930, 1), cx, h + roofH * .55 + ch * .72, cz, g);
+    chim.push([x + cx * Math.cos(rot), base + h + roofH * .55 + ch + 1.0, z - cx * Math.sin(rot) + cz]);
+  }
+  houses.push(g);
 }
-bodies.count = nb; roofs.count = nr; chims.count = nc; S.add(bodies, roofs, chims);
-const wg = new T.BufferGeometry(); wg.setAttribute("position", new T.Float32BufferAttribute(winP, 3));
-const win = new T.Points(wg, new T.PointsMaterial({ color: 0xffb35a, size: 2.6, map: glowT, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 })); S.add(win);
+
+// Rebuilt street plan: consistent rows, staggered blocks and a broad central avenue.
+// Every house samples the actual ground height at its own position, avoiding buried bases.
+let houseIndex = 0;
+for (let row = 0; row < 10; row++) {
+  const z = -48 - row * 15.2;
+  const offset = row % 2 ? 5.0 : 0;
+  for (let colIndex = 0; colIndex < 22; colIndex++) {
+    const x = -108 + colIndex * 10.2 + offset;
+    const roadX = bend(z);
+    if (Math.abs(x - roadX) < 8.5) continue;
+    if (Math.hypot(x + 24, z + 100) < 22) continue; // cathedral clearance
+    if (Math.hypot(x - 54, z + 168) < 31) continue; // castle clearance
+    if (Math.abs(x) > 102 && row < 2) continue;
+    const w = rr(3.0, 4.3), d = rr(3.4, 4.8);
+    const h = rr(2.5, 3.35), roofH = rr(1.45, 2.05);
+    const wi = wallColors[houseIndex % wallColors.length];
+    const ri = roofColors[(houseIndex * 5 + row) % roofColors.length];
+    const rotation = rr(-.08, .08);
+    makeHouse(x, z, w, d, h, roofH, wi, ri, rotation, houseIndex++);
+  }
+}
 const sone = M(0xffffff, .95, 0, { map: stoneT(2, 4), color: 0xcfc6b6, emissive: 0x3a342c }), slate = M(0x3a3f4a, .85), reds = M(0x7a2a20, .85);
 function tb(geo, k = 8) { const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)); let u, v; if (ax > .5) { u = p.getZ(i); v = p.getY(i); } else if (ay > .5) { u = p.getX(i); v = p.getZ(i); } else { u = p.getX(i); v = p.getY(i); } uv.setXY(i, u / k, v / k); } return geo; }
 const soneW = M(0xffffff, .95, 0, { map: stoneT(1, 1), color: 0xcfc6b6, emissive: 0x3a342c }), soneC = M(0xffffff, .95, 0, { map: stoneT(5, 3), color: 0xcfc6b6, emissive: 0x3a342c }), slateT = M(0x5a606e, .85, 0, { map: roofT }), darkW = M(0x100d0c, 1);
@@ -257,7 +311,7 @@ function update(dt, started) {
   sunL.intensity = s.sun; sunL.color.setHSL(.08, .9, .55); fillL.intensity = s.sun * .35 + .06; moonL.intensity = s.moon * .7; hemi.intensity = s.amb; hemi.color.copy(st.hor);
   sunM.position.set(-70, s.sunH * .6 + 30, -380); sunM.material.opacity = Math.min(1, Math.max(0, (s.sunH + 10) / 14)); moonM.position.set(90, 70, -380); moonM.material.opacity = s.moon > .5 ? s.moon : 0;
   metals.forEach(m => { m.envMapIntensity = .15 + s.amb * 1.5; });
-  stars.material.opacity = s.stars; win.material.opacity = s.win; rain.material.opacity = s.rain * .45; clouds.forEach((c, i) => { c.material.color.copy(st.cc); c.material.opacity = s.cloud * .8; c.position.x += dt * (1 + i * .15); if (c.position.x > 240) c.position.x = -240; });
+  stars.material.opacity = s.stars; windowGlow.emissiveIntensity = s.win * 1.35; rain.material.opacity = s.rain * .45; clouds.forEach((c, i) => { c.material.color.copy(st.cc); c.material.opacity = s.cloud * .8; c.position.x += dt * (1 + i * .15); if (c.position.x > 240) c.position.x = -240; });
   flames.forEach(f => { const k = .85 + Math.sin(t * 9 + f.p) * .07 + (reduce ? 0 : rnd() * .1); f.l.intensity = f.b * k * (1.15 - s.sun * .2); f.m.scale.set(k, 1.4 * k, k); f.m.material.opacity = .85; });
   S.children.forEach(o => { if (o.userData.sway !== undefined) o.rotation.y = Math.sin(t * .8 + o.userData.sway) * (.04 + s.rain * .09); });
   if (s.rain > .6 && !reduce) { nextFlash -= dt; if (nextFlash < 0) { flash = 1; nextFlash = rr(3, 9); thunderIn = rr(.4, 1.8); } }
