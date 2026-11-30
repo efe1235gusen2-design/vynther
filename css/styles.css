@@ -101,3 +101,13 @@ button{font:inherit;color:inherit}
 #sound-settings input[type=range]{display:block;width:100%;accent-color:#c9a24a;cursor:pointer}
 #sound-toggle{width:100%;margin-top:16px;padding:9px 12px;border:1px solid #8a6a2c;border-radius:4px;background:#4a2b15;color:#f3dfae;cursor:pointer;font-size:.78rem;letter-spacing:.08em}
 #sound-toggle:hover,#sound-close:hover{background:#62401f}
+
+/* Ses paneli için görünürlük ve dokunmatik tıklama düzeltmesi */
+#snd { position:fixed !important; z-index:10001 !important; pointer-events:auto !important; touch-action:manipulation; }
+#sound-settings {
+  position:fixed !important; z-index:10000 !important; pointer-events:auto !important;
+  display:none; visibility:visible; opacity:1; transform:none;
+}
+#sound-settings.visible { display:block !important; }
+#sound-settings[hidden] { display:none; }
+#sound-settings input, #sound-settings button { pointer-events:auto !important; touch-action:manipulation; }

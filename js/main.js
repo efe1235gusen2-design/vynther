@@ -12,12 +12,25 @@
   }
   wax.addEventListener("click", enter);
   function showSoundSettings(show) {
-    soundSettings.hidden = !show;
-    snd.setAttribute("aria-expanded", String(show));
-    if (show) soundClose.focus({ preventScroll: true });
+    const visible = Boolean(show);
+    soundSettings.hidden = false;
+    soundSettings.classList.toggle("visible", visible);
+    soundSettings.setAttribute("aria-hidden", String(!visible));
+    snd.setAttribute("aria-expanded", String(visible));
+    if (visible) soundClose.focus({ preventScroll: true });
+    else snd.focus({ preventScroll: true });
   }
-  snd.addEventListener("click", () => showSoundSettings(soundSettings.hidden));
-  soundClose.addEventListener("click", () => { showSoundSettings(false); snd.focus({ preventScroll: true }); });
+  // Capture the control click before the 3D scene's general click handler.
+  snd.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    showSoundSettings(!soundSettings.classList.contains("visible"));
+  }, true);
+  soundClose.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    showSoundSettings(false);
+  });
   musicSlider.addEventListener("input", () => {
     const value = Number(musicSlider.value);
     Atmos.setMusicVolume(value / 100);
@@ -41,7 +54,13 @@
     snd.classList.toggle("off", !on);
     soundToggle.textContent = on ? "Sesi kapat" : "Sesi aç";
   });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !soundSettings.hidden) showSoundSettings(false); });
+  document.addEventListener("pointerdown", e => {
+    if (soundSettings.classList.contains("visible") &&
+        !soundSettings.contains(e.target) && e.target !== snd) showSoundSettings(false);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && soundSettings.classList.contains("visible")) showSoundSettings(false);
+  });
   Scene3D.onThunder(Atmos.thunder);
   addEventListener("resize", Scene3D.resize);
   function loop(now) { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; const s = Scene3D.update(dt, started); Atmos.update(s, now / 1000); Interact.update(); R.render(S, C); }
