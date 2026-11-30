@@ -149,7 +149,7 @@ const gy = z => -6 + Math.max(0, -z - 34) * .045, dm = new T.Object3D();
 const gGeo = new T.PlaneGeometry(560, 400); gGeo.rotateX(-PI / 2); gGeo.translate(0, 0, -200);
 for (let i = 0; i < gGeo.attributes.position.count; i++) gGeo.attributes.position.setY(i, gy(gGeo.attributes.position.getZ(i)));
 S.add(new T.Mesh(gGeo, M(0x4a4034, 1, 0, { map: stoneT(30, 24) })));
-const NH = 1250, col = new T.Color(), winP = [], chim = [], bend = z => Math.sin(z * .045) * 9;
+const NH = 620, col = new T.Color(), winP = [], chim = [], bend = z => Math.sin(z * .045) * 9;
 const facT = tex(128, 128, (g, w, h) => { g.fillStyle = "#d6c9ac"; g.fillRect(0, 0, w, h); for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(80,60,40,${rnd() * .13})`; g.fillRect(rnd() * w, rnd() * h, 3, 3); }
   g.strokeStyle = "#2e1f14"; g.lineWidth = 7; g.strokeRect(3, 3, w - 6, h - 6); g.lineWidth = 5; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
   g.lineWidth = 4; g.beginPath(); g.moveTo(6, h / 2 - 4); g.lineTo(34, 8); g.moveTo(w - 6, h / 2 - 4); g.lineTo(w - 34, 8); g.stroke();
@@ -160,10 +160,10 @@ const bodies = new T.InstancedMesh(Bx(1, 1, 1).translate(0, .5, 0), M(0xffffff, 
 const wall = [0xcfc3a6, 0xbfb398, 0xb5a98e, 0xc9b99a, 0xa89d84, 0xd2c5a8], rf = [0x8a4a3a, 0x7a3a30, 0x946050, 0x6a3a34, 0x5a5d68, 0x80503c];
 const put = (m, i, x, y, z, ry, sx, sy, sz, c) => { dm.position.set(x, y, z); dm.rotation.set(0, ry, 0); dm.scale.set(sx, sy, sz); dm.updateMatrix(); m.setMatrixAt(i, dm.matrix); if (c) m.setColorAt(i, c); };
 let nb = 0, nr = 0, nc = 0;
-for (let gz = -46; gz > -196 && nr < NH; gz -= 5.8) for (let gx = -110; gx < 110 && nr < NH; gx += 5.8) {
-  const x = gx + rr(-.35, .35), z = gz + rr(-.35, .35);
+for (let gz = -46; gz > -196 && nr < NH; gz -= 7.2) for (let gx = -110; gx < 110 && nr < NH; gx += 7.2) {
+  const x = gx + rr(-.22, .22), z = gz + rr(-.22, .22);
   if (rnd() < .12 || Math.abs(x - bend(z)) < 2.6 || (Math.abs(x) < 15 && z < -76 && z > -94) || Math.hypot(x + 24, z + 100) < 17 || Math.hypot(x - 52, z + 168) < 24) continue;
-  const w = rr(1.9, 2.65), d = rr(2.1, 2.9), h1 = rr(1.9, 2.35), h2 = rnd() < .55 ? rr(1.25, 1.75) : 0, y = gy(z) + .035, th = rr(-.15, .15), H = h1 + h2, cw = col.clone().setHex(wall[rnd() * wall.length | 0]), cr = col.clone().setHex(rf[rnd() * rf.length | 0]);
+  const w = rr(2.0, 2.7), d = rr(2.2, 3.0), h1 = rr(1.9, 2.35), h2 = rnd() < .55 ? rr(1.25, 1.75) : 0, y = gy(z) + .035, th = rr(-.15, .15), H = h1 + h2, cw = col.clone().setHex(wall[rnd() * wall.length | 0]), cr = col.clone().setHex(rf[rnd() * rf.length | 0]);
   put(bodies, nb++, x, y, z, th, w, h1, d, cw); if (h2) put(bodies, nb++, x, y + h1, z, th, w * 1.1, h2, d * 1.08, cw);
   const alongZ = d >= w, span = (alongZ ? w : d) * (h2 ? 1.28 : 1.16), len = (alongZ ? d : w) * (h2 ? 1.2 : 1.1), rh = span * rr(.55, .85);
   put(roofs, nr++, x, y + H, z, th + (alongZ ? 0 : PI / 2), span, rh, len, cr);
@@ -193,7 +193,20 @@ const spire = (g, x, y, z, r, h, mat) => mk(new T.ConeGeometry(r, h, 8).translat
   const g = new T.Group(); g.position.set(54, gy(-168), -168); S.add(g); const hill = mk(new T.ConeGeometry(34, 14, 16).translate(0, 7, 0), M(0x3c4a30, 1), 0, -7, 0, g);
   mk(tb(Bx(26, 12, 22).translate(0, 6, 0)), soneW, 0, 7, 0, g); mk(tb(Bx(9, 22, 9).translate(0, 11, 0)), soneW, 0, 19, 0, g); spire(g, 0, 41, 0, 7, 9, reds);
   [[-13, -11], [13, -11], [-13, 11], [13, 11]].forEach(([x, z]) => { mk(Cy(3, 3.4, 17, 12).translate(0, 8.5, 0), soneC, x, 7, z, g); spire(g, x, 24, z, 4, 8, reds); }); }
-for (let i = 0; i < 16; i++) { const x = rr(-95, 95), z = rr(-60, -188); if (Math.hypot(x + 24, z + 100) < 20) continue; const h = rr(9, 20), r = rr(.9, 1.7), g = new T.Group(); g.position.set(x, gy(z), z); S.add(g); mk(Cy(r, r * 1.2, h, 10).translate(0, h / 2, 0), soneC, 0, 0, 0, g); spire(g, 0, h, 0, r * 1.5, r * 3, i % 3 ? reds : slate); }
+for (let i = 0; i < 9; i++) {
+  const spots = [[-86,-76],[-58,-142],[-5,-154],[28,-72],[88,-112],[98,-172],[-92,-178],[18,-190],[-54,-58]];
+  const [x,z] = spots[i], h = [13,17,12,19,15,21,14,16,11][i], w = [4.4,5.2,3.8,4.8,4.2,5.5,4.6,4.1,3.9][i];
+  const g = new T.Group(); g.position.set(x, gy(z), z); S.add(g);
+  mk(tb(Bx(w,h,w*.9).translate(0,h/2,0)), soneC, 0,0,0,g);
+  mk(tb(Bx(w+1,.65,w*.9+1).translate(0,.325,0)), soneW, 0,h-.3,0,g);
+  mk(Bx(.65,h*.52,.16), darkW, 0,h*.43,w*.46+.04,g);
+  mk(Bx(.65,h*.52,.16), darkW, 0,h*.43,-w*.46-.04,g);
+  for(let yy=3; yy<h-2; yy+=3.8) {
+    mk(Bx(.85,.16,.2), gold, 0,yy,w*.46+.08,g);
+    mk(Bx(.85,.16,.2), gold, 0,yy,-w*.46-.08,g);
+  }
+  spire(g,0,h,0,w*.72,Math.max(3.5,w*1.15),i%3?reds:slate);
+}
 for (let i = -6; i <= 6; i++) { const x = i * 18 + rr(-3, 3), h = rr(7, 12); mk(tb(Bx(18, h, 2.6).translate(0, h / 2, 0)), soneW, x, gy(-204), -204); if (i % 2 === 0) { const t = new T.Group(); t.position.set(x, gy(-204), -204); S.add(t); mk(Cy(2.4, 2.7, h + 5, 10).translate(0, (h + 5) / 2, 0), soneC, 0, 0, 0, t); spire(t, 0, h + 5, 0, 3.2, 5, slate); } }
 [[-250, 70, 0x24304a], [-300, 110, 0x1c2640]].forEach(([z, h, c]) => { const sh = new T.Shape(); sh.moveTo(-420, 0); for (let x = -420; x <= 420; x += 30) sh.lineTo(x, h * (.4 + .6 * Math.abs(Math.sin(x * .013 + h)))); sh.lineTo(420, 0); mk(new T.ShapeGeometry(sh), new T.MeshBasicMaterial({ color: c }), 0, -12, z); });
 const SM = 12, sPos = new Float32Array(chim.length * SM * 3), sGeo = new T.BufferGeometry(); sGeo.setAttribute("position", new T.BufferAttribute(sPos, 3));

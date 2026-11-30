@@ -111,3 +111,29 @@ button{font:inherit;color:inherit}
 #sound-settings.visible { display:block !important; }
 #sound-settings[hidden] { display:none; }
 #sound-settings input, #sound-settings button { pointer-events:auto !important; touch-action:manipulation; }
+
+
+/* ---- Sağ kenar: ortak ziyaretçi defteri ---- */
+#guestbook{position:fixed;right:max(18px,env(safe-area-inset-right));top:82px;z-index:5;width:min(310px,calc(100vw - 36px));max-height:calc(100vh - 110px);color:#f0d9b0;font-family:var(--font-b);pointer-events:auto}
+#guestbook-toggle{width:100%;display:flex;align-items:center;gap:10px;padding:11px 14px;background:linear-gradient(145deg,#541019,#26090e);border:1px solid var(--gold);box-shadow:0 5px 18px #0009;border-radius:4px;color:var(--gold-hi);font-weight:700;letter-spacing:.06em;cursor:pointer;text-align:left}
+#guestbook-toggle span:first-child{font-size:1.25rem}
+#guestbook-toggle .gb-chevron{margin-left:auto;transition:transform .2s}
+#guestbook-toggle[aria-expanded="true"] .gb-chevron{transform:rotate(180deg)}
+#guestbook-body{margin-top:7px;padding:15px;background:linear-gradient(155deg,#3b1116f2,#1b0b0df5);border:1px solid #98733a;box-shadow:0 12px 30px #000b;max-height:calc(100vh - 165px);overflow:auto;border-radius:4px}
+#guestbook-body[hidden]{display:none}
+.gb-intro{font: .75rem/1.5 var(--font-b);color:#d7c29c;margin:0 0 12px}
+#guestbook-form{display:grid;gap:6px}
+#guestbook-form label{font-size:.7rem;color:var(--gold-hi);margin-top:4px}
+#guestbook-form input,#guestbook-form textarea{width:100%;min-width:0;padding:9px 10px;color:#f5e6c9;background:#160b0c;border:1px solid #76552c;border-radius:3px;font: .78rem/1.45 Georgia,serif;resize:vertical}
+#guestbook-form button{margin-top:5px;padding:9px;background:#8b641f;color:#fff0c7;border:1px solid #d3ae5d;border-radius:3px;font-weight:700;cursor:pointer}
+#guestbook-form button:disabled{opacity:.55;cursor:wait}
+#guestbook-status{font: .68rem/1.5 var(--font-b);color:#d5b878;margin:10px 0 4px}
+.gb-note{padding:10px 2px;border-top:1px solid #a8864b66}
+.gb-note strong{display:block;font:700 .72rem var(--font-d);color:#f0c96f;overflow-wrap:anywhere}
+.gb-note p{font: .78rem/1.45 Georgia,serif;color:#f0dfc2;margin:5px 0 3px;overflow-wrap:anywhere;white-space:pre-wrap}
+.gb-note time{font: .58rem var(--font-b);color:#bda77e}
+@media(max-width:700px){
+ #guestbook{top:auto;bottom:calc(76px + env(safe-area-inset-bottom));right:10px;width:min(285px,calc(100vw - 20px));max-height:60vh}
+ #guestbook-body{max-height:calc(60vh - 50px)}
+ #guestbook-toggle{padding:9px 11px;font-size:.75rem}
+}

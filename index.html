@@ -35,6 +35,24 @@
 <div id="tip" role="presentation"></div>
 <nav id="dock" aria-label="Masadaki eşyalar"></nav>
 <button id="snd" type="button" aria-label="Ses ayarlarını aç" aria-expanded="false">♪</button>
+<aside id="guestbook" aria-label="Krallığın ziyaretçi defteri">
+  <button id="guestbook-toggle" type="button" aria-expanded="false" aria-controls="guestbook-body">
+    <span aria-hidden="true">✒</span><span>Krallığın Defteri</span><span class="gb-chevron" aria-hidden="true">⌄</span>
+  </button>
+  <div id="guestbook-body" hidden>
+    <p class="gb-intro">Buraya bir hatıra bırak. Yazdığın not ziyaretçilere gösterilir.</p>
+    <form id="guestbook-form">
+      <label for="guest-name">İsim</label>
+      <input id="guest-name" name="name" maxlength="30" placeholder="Adın" required>
+      <label for="guest-message">Notun</label>
+      <textarea id="guest-message" name="message" maxlength="240" rows="3" placeholder="Buraya geldim..." required></textarea>
+      <button id="guest-submit" type="submit">Notu bırak</button>
+    </form>
+    <p id="guestbook-status" role="status" aria-live="polite">Ortak defter yükleniyor…</p>
+    <div id="guestbook-notes" aria-live="polite"></div>
+  </div>
+</aside>
+
 <section id="sound-settings" aria-label="Ses ayarları" hidden>
   <div class="sound-head"><strong>Ses ayarları</strong><button id="sound-close" type="button" aria-label="Kapat">×</button></div>
   <label for="music-volume">Müzik <output id="music-value">16%</output></label>
@@ -54,6 +72,8 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/content.js"></script>
+<script src="js/guestbook-config.js"></script>
+<script src="js/guestbook.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/interactions.js"></script>
