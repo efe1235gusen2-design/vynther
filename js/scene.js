@@ -149,7 +149,7 @@ const gy = z => -6 + Math.max(0, -z - 34) * .045, dm = new T.Object3D();
 const gGeo = new T.PlaneGeometry(560, 400); gGeo.rotateX(-PI / 2); gGeo.translate(0, 0, -200);
 for (let i = 0; i < gGeo.attributes.position.count; i++) gGeo.attributes.position.setY(i, gy(gGeo.attributes.position.getZ(i)));
 S.add(new T.Mesh(gGeo, M(0x4a4034, 1, 0, { map: stoneT(30, 24) })));
-const NH = 2600, col = new T.Color(), winP = [], chim = [], bend = z => Math.sin(z * .045) * 9;
+const NH = 1250, col = new T.Color(), winP = [], chim = [], bend = z => Math.sin(z * .045) * 9;
 const facT = tex(128, 128, (g, w, h) => { g.fillStyle = "#d6c9ac"; g.fillRect(0, 0, w, h); for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(80,60,40,${rnd() * .13})`; g.fillRect(rnd() * w, rnd() * h, 3, 3); }
   g.strokeStyle = "#2e1f14"; g.lineWidth = 7; g.strokeRect(3, 3, w - 6, h - 6); g.lineWidth = 5; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
   g.lineWidth = 4; g.beginPath(); g.moveTo(6, h / 2 - 4); g.lineTo(34, 8); g.moveTo(w - 6, h / 2 - 4); g.lineTo(w - 34, 8); g.stroke();
@@ -160,10 +160,10 @@ const bodies = new T.InstancedMesh(Bx(1, 1, 1).translate(0, .5, 0), M(0xffffff, 
 const wall = [0xcfc3a6, 0xbfb398, 0xb5a98e, 0xc9b99a, 0xa89d84, 0xd2c5a8], rf = [0x8a4a3a, 0x7a3a30, 0x946050, 0x6a3a34, 0x5a5d68, 0x80503c];
 const put = (m, i, x, y, z, ry, sx, sy, sz, c) => { dm.position.set(x, y, z); dm.rotation.set(0, ry, 0); dm.scale.set(sx, sy, sz); dm.updateMatrix(); m.setMatrixAt(i, dm.matrix); if (c) m.setColorAt(i, c); };
 let nb = 0, nr = 0, nc = 0;
-for (let gz = -46; gz > -196 && nr < NH; gz -= 4.2) for (let gx = -110; gx < 110 && nr < NH; gx += 4.2) {
-  const x = gx + rr(-.6, .6), z = gz + rr(-.6, .6);
+for (let gz = -46; gz > -196 && nr < NH; gz -= 5.8) for (let gx = -110; gx < 110 && nr < NH; gx += 5.8) {
+  const x = gx + rr(-.35, .35), z = gz + rr(-.35, .35);
   if (rnd() < .12 || Math.abs(x - bend(z)) < 2.6 || (Math.abs(x) < 15 && z < -76 && z > -94) || Math.hypot(x + 24, z + 100) < 17 || Math.hypot(x - 52, z + 168) < 24) continue;
-  const w = rr(2, 3.3), d = rr(2.4, 4), h1 = rr(1.7, 2.2), h2 = rnd() < .65 ? rr(1.3, 2) : 0, y = gy(z), th = rr(-.15, .15), H = h1 + h2, cw = col.clone().setHex(wall[rnd() * wall.length | 0]), cr = col.clone().setHex(rf[rnd() * rf.length | 0]);
+  const w = rr(1.9, 2.65), d = rr(2.1, 2.9), h1 = rr(1.9, 2.35), h2 = rnd() < .55 ? rr(1.25, 1.75) : 0, y = gy(z) + .035, th = rr(-.15, .15), H = h1 + h2, cw = col.clone().setHex(wall[rnd() * wall.length | 0]), cr = col.clone().setHex(rf[rnd() * rf.length | 0]);
   put(bodies, nb++, x, y, z, th, w, h1, d, cw); if (h2) put(bodies, nb++, x, y + h1, z, th, w * 1.1, h2, d * 1.08, cw);
   const alongZ = d >= w, span = (alongZ ? w : d) * (h2 ? 1.28 : 1.16), len = (alongZ ? d : w) * (h2 ? 1.2 : 1.1), rh = span * rr(.55, .85);
   put(roofs, nr++, x, y + H, z, th + (alongZ ? 0 : PI / 2), span, rh, len, cr);
