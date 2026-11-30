@@ -6,11 +6,36 @@
     musicValue = document.getElementById("music-value"), ambienceValue = document.getElementById("ambience-value"),
     soundToggle = document.getElementById("sound-toggle"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let started = false, last = performance.now(), raf, k = reduce ? .35 : 1;
-  function enter() {
-    if (started) return; started = true; wax.disabled = true; Atmos.set(true); snd.classList.remove("off");
-    gate.classList.add("broken"); setTimeout(() => gate.classList.add("opened"), 800 * k); setTimeout(() => { gate.classList.add("gone"); Interact.setReady(); document.body.classList.add("ready"); }, 3300 * k); setTimeout(() => { gate.hidden = true; }, 4500 * k);
+  function enter(event) {
+    if (started) return;
+    started = true;
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    wax.disabled = true;
+    // The invitation animation must never depend on audio support or autoplay permission.
+    gate.classList.add("broken");
+    try {
+      const audioStarted = Atmos.set(true);
+      snd.classList.toggle("off", !audioStarted);
+    } catch (err) {
+      console.warn("Ses başlatılamadı; davetiye açılmaya devam ediyor.", err);
+      snd.classList.add("off");
+    }
+    setTimeout(() => gate.classList.add("opened"), 800 * k);
+    setTimeout(() => {
+      gate.classList.add("gone");
+      try { Interact.setReady(); } catch (err) { console.error("Sahne etkileşimleri başlatılamadı.", err); }
+      document.body.classList.add("ready");
+    }, 3300 * k);
+    setTimeout(() => { gate.hidden = true; }, 4500 * k);
   }
+  // Click + touch + keyboard: tüm giriş yolları aynı tek seferlik açılışı tetikler.
   wax.addEventListener("click", enter);
+  wax.addEventListener("pointerup", (event) => {
+    if (event.pointerType === "touch") enter(event);
+  });
+  wax.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") enter(event);
+  });
   function showSoundSettings(show) {
     const visible = Boolean(show);
     soundSettings.hidden = false;
