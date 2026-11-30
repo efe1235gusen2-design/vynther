@@ -1,13 +1,47 @@
 /* main.js — giriş sekansı (mühür kırma → davetiye açılır → balkon), ana döngü, ses düğmesi */
 (function () {
-  const { R, S, C } = Scene3D, gate = document.getElementById("gate"), wax = document.getElementById("wax"), snd = document.getElementById("snd"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const { R, S, C } = Scene3D, gate = document.getElementById("gate"), wax = document.getElementById("wax"), snd = document.getElementById("snd"),
+    soundSettings = document.getElementById("sound-settings"), soundClose = document.getElementById("sound-close"),
+    musicSlider = document.getElementById("music-volume"), ambienceSlider = document.getElementById("ambience-volume"),
+    musicValue = document.getElementById("music-value"), ambienceValue = document.getElementById("ambience-value"),
+    soundToggle = document.getElementById("sound-toggle"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let started = false, last = performance.now(), raf, k = reduce ? .35 : 1;
   function enter() {
-    if (started) return; started = true; wax.disabled = true; Atmos.set(true); snd.setAttribute("aria-pressed", "true"); snd.setAttribute("aria-label", "Sesi kapat");
+    if (started) return; started = true; wax.disabled = true; Atmos.set(true); snd.classList.remove("off");
     gate.classList.add("broken"); setTimeout(() => gate.classList.add("opened"), 800 * k); setTimeout(() => { gate.classList.add("gone"); Interact.setReady(); document.body.classList.add("ready"); }, 3300 * k); setTimeout(() => { gate.hidden = true; }, 4500 * k);
   }
   wax.addEventListener("click", enter);
-  snd.addEventListener("click", () => { const on = Atmos.set(!Atmos.on); snd.setAttribute("aria-pressed", on); snd.setAttribute("aria-label", on ? "Sesi kapat" : "Sesi aç"); snd.classList.toggle("off", !on); });
+  function showSoundSettings(show) {
+    soundSettings.hidden = !show;
+    snd.setAttribute("aria-expanded", String(show));
+    if (show) soundClose.focus({ preventScroll: true });
+  }
+  snd.addEventListener("click", () => showSoundSettings(soundSettings.hidden));
+  soundClose.addEventListener("click", () => { showSoundSettings(false); snd.focus({ preventScroll: true }); });
+  musicSlider.addEventListener("input", () => {
+    const value = Number(musicSlider.value);
+    Atmos.setMusicVolume(value / 100);
+    musicValue.value = value + "%";
+    musicValue.textContent = value + "%";
+    if (value > 0 && !Atmos.on) Atmos.set(true);
+    snd.classList.toggle("off", !Atmos.on);
+    soundToggle.textContent = Atmos.on ? "Sesi kapat" : "Sesi aç";
+  });
+  ambienceSlider.addEventListener("input", () => {
+    const value = Number(ambienceSlider.value);
+    Atmos.setAmbienceVolume(value / 100);
+    ambienceValue.value = value + "%";
+    ambienceValue.textContent = value + "%";
+    if (value > 0 && !Atmos.on) Atmos.set(true);
+    snd.classList.toggle("off", !Atmos.on);
+    soundToggle.textContent = Atmos.on ? "Sesi kapat" : "Sesi aç";
+  });
+  soundToggle.addEventListener("click", () => {
+    const on = Atmos.set(!Atmos.on);
+    snd.classList.toggle("off", !on);
+    soundToggle.textContent = on ? "Sesi kapat" : "Sesi aç";
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !soundSettings.hidden) showSoundSettings(false); });
   Scene3D.onThunder(Atmos.thunder);
   addEventListener("resize", Scene3D.resize);
   function loop(now) { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; const s = Scene3D.update(dt, started); Atmos.update(s, now / 1000); Interact.update(); R.render(S, C); }

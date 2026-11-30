@@ -88,3 +88,16 @@ button{font:inherit;color:inherit}
   #dock{left:12px;right:12px;transform:translateY(20px);overflow-x:auto;max-width:none}.ready #dock{transform:none}#back{bottom:calc(64px + env(safe-area-inset-bottom))}#brand{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+
+
+/* ---- Ayrıntılı ses kontrol paneli ---- */
+#snd{z-index:12;display:grid;place-items:center;box-shadow:0 3px 14px #0008}
+#sound-settings{position:fixed;right:max(20px,env(safe-area-inset-right));top:calc(68px + env(safe-area-inset-top));z-index:11;width:min(290px,calc(100vw - 32px));padding:16px 18px 18px;border:1px solid #9a7836;border-radius:7px;background:linear-gradient(145deg,#302012f5,#160f0cf5);box-shadow:0 12px 34px #000b;backdrop-filter:blur(10px);color:#f0d99c}
+#sound-settings[hidden]{display:none}
+.sound-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;font-family:var(--font-b);letter-spacing:.08em}
+#sound-close{width:28px;height:28px;border:1px solid #8a6a2c;border-radius:50%;background:#1b110a;color:#f0d99c;font-size:1.1rem;cursor:pointer}
+#sound-settings label{display:flex;justify-content:space-between;gap:12px;margin:12px 0 7px;font-size:.82rem}
+#sound-settings output{color:#e8c57a;font-variant-numeric:tabular-nums}
+#sound-settings input[type=range]{display:block;width:100%;accent-color:#c9a24a;cursor:pointer}
+#sound-toggle{width:100%;margin-top:16px;padding:9px 12px;border:1px solid #8a6a2c;border-radius:4px;background:#4a2b15;color:#f3dfae;cursor:pointer;font-size:.78rem;letter-spacing:.08em}
+#sound-toggle:hover,#sound-close:hover{background:#62401f}

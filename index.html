@@ -32,7 +32,15 @@
 <div id="brand">vynther_</div>
 <div id="tip" role="presentation"></div>
 <nav id="dock" aria-label="Masadaki eşyalar"></nav>
-<button id="snd" type="button" aria-label="Sesi aç" aria-pressed="false">♪</button>
+<button id="snd" type="button" aria-label="Ses ayarlarını aç" aria-expanded="false">♪</button>
+<section id="sound-settings" aria-label="Ses ayarları" hidden>
+  <div class="sound-head"><strong>Ses ayarları</strong><button id="sound-close" type="button" aria-label="Kapat">×</button></div>
+  <label for="music-volume">Müzik <output id="music-value">16%</output></label>
+  <input id="music-volume" type="range" min="0" max="100" value="16">
+  <label for="ambience-volume">Ambiyans <output id="ambience-value">55%</output></label>
+  <input id="ambience-volume" type="range" min="0" max="100" value="55">
+  <button id="sound-toggle" type="button">Sesi kapat</button>
+</section>
 
 <section id="panel" role="dialog" aria-modal="false" aria-labelledby="pt" hidden>
   <div class="sheet">
