@@ -13,11 +13,24 @@ window.Interact = (function () {
     if (e.pointerType === "touch") return; ray.setFromCamera(mouse, C); const h = ray.intersectObjects(hits)[0], g = h ? h.object.userData.grp : null; setHover(g);
     document.body.style.cursor = g ? "pointer" : ""; tip.style.opacity = g ? 1 : 0; if (g) { tip.textContent = g.userData.id === "wallnote" ? "Ziyaretçi notlarını oku / bırak" : CONTENT[g.userData.id].label; tip.style.left = e.clientX + "px"; tip.style.top = e.clientY + "px"; }
   });
-  addEventListener("click", e => { if (!ready || focus || e.target.closest("button,nav,#panel")) return; ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), C); const h = ray.intersectObjects(hits)[0]; if (h) {
-      const id = h.object.userData.grp.userData.id;
-      if (id === "wallnote") { window.dispatchEvent(new Event("open-wall-notes")); return; }
-      open(id);
-    } });
+  function handleSceneClick(e) {
+    if (!ready || focus || e.target.closest("button,nav,#panel,#guestbook,#sound-settings")) return;
+    const p = new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    ray.setFromCamera(p, C);
+    const h = ray.intersectObjects(hits, false)[0];
+    if (!h) return;
+    const group = h.object.userData.grp;
+    const id = group && group.userData.id;
+    if (id === "wallnote") {
+      e.preventDefault();
+      window.dispatchEvent(new Event("open-wall-notes"));
+      return;
+    }
+    if (id) open(id);
+  }
+  // Canvas üzerinde dinle; böylece sayfanın başka katmanlarındaki tıklamalar karışmaz.
+  const canvas = document.querySelector("#stage canvas");
+  canvas.addEventListener("click", handleSceneClick);
 
   function open(id, btn) {
     if (focus) return; const g = items[id], d = CONTENT[id]; if (d.url) { window.open(d.url, "_blank", "noopener,noreferrer"); return; } focus = g; lastBtn = btn || document.activeElement; setHover(null); tip.style.opacity = 0; document.body.style.cursor = "";

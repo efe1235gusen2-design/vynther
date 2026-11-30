@@ -104,14 +104,19 @@ function item(g, id) {                                                          
 }
 /* Sütuna çakılmış küçük ziyaretçi notu panosu: tıklanınca ortak duvar defteri açılır. */
 {
-  const g = grp(-11.55, -4.93, 0);
+  // Panoyu sol sütunun kameraya bakan yüzüne, görünür yüksekliğe taşı.
+  const g = grp(-11.25, -4.72, 0);
+  g.position.y = 2.75;
   const boardMat = M(0x3b2414, .9), paperMat = M(0xffffff, .95, 0, { map: paperT("#e5d4a5") });
-  mk(Bx(1.18, .92, .12), boardMat, 0, 0, 0, g);
-  mk(Bx(1.08, .82, .035), gold, 0, 0, .078, g);
-  mk(new T.PlaneGeometry(.96, .7), paperMat, 0, .015, .103, g);
-  mk(Sp(.075), wax, 0, .31, .14, g);
+  mk(Bx(1.32, 1.12, .14), boardMat, 0, 0, 0, g);
+  mk(Bx(1.22, 1.02, .035), gold, 0, 0, .09, g);
+  mk(new T.PlaneGeometry(1.10, .90), paperMat, 0, .015, .116, g);
+  mk(Sp(.085), wax, 0, .39, .16, g);
   const lineMat = M(0x7a5b32, .95);
-  [-.19, -.08, .03, .14].forEach((y, i) => mk(Bx(.62 - (i % 2) * .1, .018, .012), lineMat, 0, y, .13, g));
+  [-.24, -.10, .04, .18].forEach((y, i) => mk(Bx(.72 - (i % 2) * .1, .02, .014), lineMat, 0, y, .145, g));
+  // Büyük, görünmez tıklama yüzeyi: küçük süs parçalarına tam isabet şartını kaldırır.
+  const hitMat = new T.MeshBasicMaterial({ transparent: true, opacity: 0, colorWrite: false, depthWrite: false, side: T.DoubleSide });
+  mk(new T.PlaneGeometry(1.55, 1.38), hitMat, 0, 0, .19, g);
   item(g, "wallnote");
 }
 
