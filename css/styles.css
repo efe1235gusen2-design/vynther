@@ -1,0 +1,90 @@
+/* vynther_ — Kraliyet Balkonu | tüm stiller burada (HTML içinde <style> yok) */
+:root{--navy:#0a0e1f;--wine:#6b1119;--gold:#c9a24a;--gold-hi:#e8c57a;--stone:#6c665c;--walnut:#2a1a0e;--amber:#ffb347;--ink:#3a2412;--font-d:"MedievalSharp",Georgia,serif;--font-b:"Cinzel",Georgia,serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--navy);overflow:hidden;font-family:var(--font-b);color:var(--gold-hi)}
+#stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+
+/* ---- Mühürlü davetiye ---- */
+#gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,#2b1d2e,#080b19 72%);transition:opacity 1.2s ease,visibility 1.2s,transform 1.2s}
+#gate.gone{opacity:0;visibility:hidden;transform:scale(1.08)}
+.card{position:relative;width:min(400px,86vw);aspect-ratio:4/5.4;perspective:1200px;filter:drop-shadow(0 30px 60px #000)}
+.card>div{position:absolute;inset:0}
+.front,.inside{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px 28px;color:var(--ink);border:1px solid #e2c57c;box-shadow:inset 0 0 0 8px #d7c08e,inset 0 0 0 9px #8c6b30,inset 0 0 70px #7a5a2a88;background:radial-gradient(ellipse at 30% 20%,#ecdcac,#c4a76b 85%)}
+.inside{opacity:0;transition:opacity .8s .3s;background:radial-gradient(ellipse at 50% 30%,#f0e2b8,#cfb67c 90%)}
+.inside h2{font:400 1.8rem var(--font-d);color:var(--wine);margin:0 0 14px}.inside p{margin:0;font-weight:500;line-height:1.6;max-width:26ch}
+.front{transition:opacity .5s .55s}
+.arms{width:68px;margin-bottom:10px}
+.front h1{margin:6px 0 8px;font:400 clamp(2.4rem,9vw,3.4rem) var(--font-d);color:#3a1d10;text-shadow:0 2px #e9d7a6}
+.lead{margin:0;letter-spacing:.2em;font-size:.76rem;font-weight:700}.hint{margin:96px 0 0;font-size:.72rem;letter-spacing:.2em;color:#5c3b1c;animation:pulse 2.6s ease-in-out infinite}
+.flap{height:46%;bottom:auto!important;transform-origin:top;background:linear-gradient(#c3a36a,#a78650);clip-path:polygon(0 0,100% 0,50% 100%);transition:transform 1.1s cubic-bezier(.6,0,.2,1),opacity .4s 1s;filter:drop-shadow(0 6px 4px #0006)}
+.opened .flap{transform:rotateX(178deg);opacity:0}.opened .front{opacity:0}.opened .inside{opacity:1}
+.wax{position:absolute;left:50%;top:46%;width:78px;height:78px;margin:-39px 0 0 -39px;border:0;padding:0;background:none;cursor:pointer;z-index:3;transition:transform .5s,opacity .5s .5s;animation:beat 2.4s ease-in-out infinite}
+.wax b{position:absolute;inset:0;display:grid;place-items:center;font:400 2rem var(--font-d);color:#f2c9bf;border-radius:50%;background:radial-gradient(circle at 36% 30%,#b3262e,#5a0c14 72%);box-shadow:0 0 0 4px #4d0a11,0 6px 18px #000a;transition:opacity .15s}
+.half{position:absolute;inset:0;background:radial-gradient(circle at 36% 30%,#b3262e,#5a0c14 72%);box-shadow:0 0 0 4px #4d0a11;opacity:0;transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .7s}
+.half.l{clip-path:polygon(0 0,58% 0,44% 40%,60% 62%,48% 100%,0 100%);border-radius:50% 0 0 50%}.half.r{clip-path:polygon(58% 0,100% 0,100% 100%,48% 100%,60% 62%,44% 40%);border-radius:0 50% 50% 0}
+.broken .wax{animation:none;opacity:0;pointer-events:none}.broken .wax b{opacity:0}.broken .half{opacity:1;transform:translate(var(--dx),70px) rotate(var(--r))}
+.half.l{--dx:-40px;--r:-24deg}.half.r{--dx:40px;--r:28deg}
+.wax:hover{transform:scale(1.06)}
+@keyframes beat{50%{transform:scale(1.07)}}@keyframes pulse{50%{opacity:.45}}
+
+/* ---- HUD ---- */
+#brand{position:fixed;left:24px;bottom:calc(20px + env(safe-area-inset-bottom));font:400 1.3rem var(--font-d);letter-spacing:.14em;text-shadow:0 2px 8px #000;opacity:0;transition:opacity 1.5s 1s;pointer-events:none}
+.ready #brand{opacity:.85}
+#tip{position:fixed;left:0;top:0;transform:translate(-50%,-190%);padding:5px 12px;background:var(--walnut);border:1px solid #8a6a2c;border-radius:3px;font-size:.78rem;letter-spacing:.08em;opacity:0;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px #000a;z-index:5;transition:opacity .2s}
+#snd{position:fixed;right:max(20px,env(safe-area-inset-right));top:calc(18px + env(safe-area-inset-top));z-index:6;width:42px;height:42px;border-radius:50%;border:1px solid #8a6a2c;background:var(--walnut);cursor:pointer;font-size:1.1rem}
+#snd.off{opacity:.55;text-decoration:line-through}
+#dock{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:4;display:flex;gap:6px;max-width:calc(100vw - 24px);padding:6px;border:1px solid #6e5424;border-radius:4px;background:#1b110acc;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:.8s 1.2s}
+.ready #dock{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#dock button{flex:none;padding:8px 12px;border:1px solid transparent;border-radius:3px;background:none;cursor:pointer;font-size:.74rem;letter-spacing:.08em;white-space:nowrap}
+#dock button:hover{border-color:#8a6a2c;background:#2c1d0e}
+#back{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;padding:9px 26px;background:var(--walnut);border:1px solid #8a6a2c;border-radius:3px;font-weight:700;font-size:.8rem;letter-spacing:.16em;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s}
+#back.on{opacity:1;pointer-events:auto}#back:hover{background:#2c1d0e}
+.ready #dock:has(~#back.on){opacity:0;pointer-events:none}
+
+/* ---- Paneller: her obje kendi sunumuyla açılır ---- */
+#panel{position:fixed;z-index:7;right:5vw;top:50%;width:min(420px,88vw);max-height:76vh;color:var(--ink);opacity:0;pointer-events:none;transform:translate(40px,-50%);transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1),clip-path .9s cubic-bezier(.3,.7,.2,1)}
+#panel.on{opacity:1;pointer-events:auto;transform:translate(0,-50%)}
+.sheet{padding:30px 32px 26px;max-height:76vh;overflow:auto}
+#pt{margin:0 0 16px;font:400 1.8rem var(--font-d);text-align:center}
+#pl{margin:0;padding:0;list-style:none}#pl li{padding:10px 4px}
+#pl small{display:block;margin-top:3px;font-size:.76rem;font-weight:500;opacity:.75}
+#pl a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}#pl span{font-weight:700}
+/* parşömen: yukarıdan aşağı açılan eski kağıt */
+.skin-parchment .sheet{background:radial-gradient(ellipse at 30% 20%,#ead8a8,#c9ae74 85%);border:1px solid #8c6b30;box-shadow:inset 0 0 50px #7a5a2a99,0 24px 60px #000c;border-radius:6px 6px 14px 14px}
+.skin-parchment{clip-path:inset(0 0 100% 0)}.skin-parchment.on{clip-path:inset(0 0 -40px 0)}.skin-parchment #pt{color:var(--wine)}
+.skin-parchment #pl li{border-bottom:1px dashed #8c6b3077}
+/* kraliyet mührü: koyu bordo yazışma, üstte balmumu */
+.skin-wax .sheet{color:#f0d9c6;background:linear-gradient(160deg,#4a0c14,#2a070d);border:1px solid #c9a24a;box-shadow:0 0 0 6px #1a0408,0 0 0 7px #8a6a2c,0 24px 60px #000c;padding-top:54px}
+.skin-wax .sheet::before{content:"V";position:absolute;left:50%;top:-30px;width:60px;height:60px;margin-left:-30px;display:grid;place-items:center;font:400 1.6rem var(--font-d);color:#f2c9bf;border-radius:50%;background:radial-gradient(circle at 36% 30%,#c0303a,#6a0f18 72%);box-shadow:0 6px 16px #000a}
+.skin-wax{transform:translate(40px,-50%) scale(.92)}.skin-wax.on{transform:translate(0,-50%) scale(1)}.skin-wax #pt{color:var(--gold-hi)}
+/* harita: mavi-gri çerçeveli, kesik çizgili güzergâh */
+.skin-map .sheet{background:radial-gradient(ellipse at 40% 30%,#dcc690,#bfa56c);border:3px double #5a3d1a;box-shadow:0 0 0 6px #3a2a14,0 24px 60px #000c;border-radius:2px}
+.skin-map #pt{color:#2d4a5e}.skin-map #pl li{border-left:3px dashed #7a1118;margin-left:10px;padding-left:18px;position:relative}.skin-map #pl li::before{content:"";position:absolute;left:-9px;top:15px;width:14px;height:14px;background:#7a1118;transform:rotate(45deg)}
+.skin-map{transform:translate(40px,-50%) rotate(-3deg) scale(.9)}.skin-map.on{transform:translate(0,-50%) rotate(-1deg) scale(1)}
+/* kılıç: çelik levha, keskin köşe, soldan kayarak girer */
+.skin-sword .sheet{color:#e4e8ee;background:linear-gradient(135deg,#3a4150,#1c212b 70%);border:1px solid #9aa3b2;box-shadow:inset 0 0 0 5px #11151c,0 24px 60px #000d;border-left:10px solid var(--gold)}
+.skin-sword{border-radius:0}.skin-sword #pt{color:#dfe5ee;text-align:left;border-bottom:2px solid var(--gold);padding-bottom:8px}.skin-sword #pl li{border-bottom:1px solid #ffffff22}
+.skin-sword{transform:translate(120px,-50%)}.skin-sword.on{transform:translate(0,-50%)}
+/* kitap: iki sayfalı açık cilt */
+.skin-book{width:min(640px,92vw);right:3vw;transform:translate(0,-40%) rotateX(35deg);transform-origin:bottom}.skin-book.on{transform:translate(0,-50%) rotateX(0)}
+.skin-book .sheet{columns:2;column-gap:44px;column-rule:1px solid #8c6b3066;background:linear-gradient(90deg,#e6d6a8,#d5c08a 49.5%,#7a6030 50%,#d9c590 50.5%,#e8d9ad);border:1px solid #5a3d1a;box-shadow:0 0 0 7px #4a1219,0 24px 60px #000d;border-radius:3px;font-family:var(--font-d)}
+.skin-book #pt{column-span:all;color:var(--wine);margin-bottom:14px}.skin-book #pl li{break-inside:avoid}
+/* taç: altın işlemeli, mühürlü ama gerçek kilit yok */
+.skin-crown .sheet{color:var(--gold-hi);text-align:center;background:radial-gradient(ellipse at 50% 0,#33203f,#0d0914 80%);border:2px solid var(--gold);box-shadow:inset 0 0 40px #c9a24a33,0 0 40px #c9a24a44,0 24px 60px #000e;border-radius:50% 50% 8px 8px/22% 22% 8px 8px;padding-top:56px}
+.skin-crown #pt{background:linear-gradient(#f4dc9a,#b8902f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.skin-crown{transform:translate(0,-30%) scale(.8)}.skin-crown.on{transform:translate(0,-50%) scale(1)}.skin-crown #pl li{border-top:1px solid #c9a24a44}
+/* mektup: zarf kapağı açılır */
+.skin-letter .sheet{background:linear-gradient(#f1e6c4,#e0cf9c);border:1px solid #a78650;box-shadow:0 24px 60px #000c;position:relative;border-radius:2px;margin-top:42px}
+.skin-letter .sheet::before{content:"";position:absolute;left:0;right:0;top:-42px;height:42px;background:linear-gradient(#b89a62,#d3bb86);clip-path:polygon(0 100%,50% 0,100% 100%);transform-origin:bottom;transform:rotateX(180deg);opacity:0;transition:.9s .2s}
+.skin-letter.on .sheet::before{opacity:1;transform:rotateX(0)}.skin-letter{transform:translate(0,-30%)}.skin-letter.on{transform:translate(0,-50%)}.skin-letter #pt{color:var(--wine)}
+.skin-letter #pl li{border-bottom:1px solid #a7865066}
+
+/* ---- Mobil ---- */
+@media (max-width:700px){
+  #panel,.skin-book{right:auto;left:50%;top:auto;bottom:calc(112px + env(safe-area-inset-bottom));width:92vw;max-height:48vh;transform:translate(-50%,40px)!important}
+  #panel.on{transform:translate(-50%,0)!important}.sheet{max-height:48vh;padding:22px 20px}.skin-book .sheet{columns:1}
+  #dock{left:12px;right:12px;transform:translateY(20px);overflow-x:auto;max-width:none}.ready #dock{transform:none}#back{bottom:calc(64px + env(safe-area-inset-bottom))}#brand{display:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
