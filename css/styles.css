@@ -113,27 +113,38 @@ button{font:inherit;color:inherit}
 #sound-settings input, #sound-settings button { pointer-events:auto !important; touch-action:manipulation; }
 
 
-/* ---- Sağ kenar: ortak ziyaretçi defteri ---- */
-#guestbook{position:fixed;right:max(18px,env(safe-area-inset-right));top:82px;z-index:5;width:min(310px,calc(100vw - 36px));max-height:calc(100vh - 110px);color:#f0d9b0;font-family:var(--font-b);pointer-events:auto}
-#guestbook-toggle{width:100%;display:flex;align-items:center;gap:10px;padding:11px 14px;background:linear-gradient(145deg,#541019,#26090e);border:1px solid var(--gold);box-shadow:0 5px 18px #0009;border-radius:4px;color:var(--gold-hi);font-weight:700;letter-spacing:.06em;cursor:pointer;text-align:left}
-#guestbook-toggle span:first-child{font-size:1.25rem}
-#guestbook-toggle .gb-chevron{margin-left:auto;transition:transform .2s}
-#guestbook-toggle[aria-expanded="true"] .gb-chevron{transform:rotate(180deg)}
-#guestbook-body{margin-top:7px;padding:15px;background:linear-gradient(155deg,#3b1116f2,#1b0b0df5);border:1px solid #98733a;box-shadow:0 12px 30px #000b;max-height:calc(100vh - 165px);overflow:auto;border-radius:4px}
-#guestbook-body[hidden]{display:none}
-.gb-intro{font: .75rem/1.5 var(--font-b);color:#d7c29c;margin:0 0 12px}
-#guestbook-form{display:grid;gap:6px}
-#guestbook-form label{font-size:.7rem;color:var(--gold-hi);margin-top:4px}
-#guestbook-form input,#guestbook-form textarea{width:100%;min-width:0;padding:9px 10px;color:#f5e6c9;background:#160b0c;border:1px solid #76552c;border-radius:3px;font: .78rem/1.45 Georgia,serif;resize:vertical}
-#guestbook-form button{margin-top:5px;padding:9px;background:#8b641f;color:#fff0c7;border:1px solid #d3ae5d;border-radius:3px;font-weight:700;cursor:pointer}
+/* ---- Duvar notları: açılırken duvardan gelen küçük parşömen paneli ---- */
+#guestbook{position:fixed;right:clamp(12px,3vw,42px);top:50%;z-index:20;width:min(330px,calc(100vw - 28px));max-height:82vh;overflow:auto;padding:18px 18px 16px;color:#422b17;background:radial-gradient(ellipse at 28% 12%,#f2e4bd,#d5bd85 88%);border:1px solid #8c6b30;box-shadow:inset 0 0 0 5px #ead8a8,inset 0 0 0 6px #9b793d,0 18px 45px #000b;border-radius:2px;transform:translateX(24px) translateY(-50%);opacity:0;pointer-events:none;transition:opacity .24s,transform .24s}
+#guestbook[hidden]{display:none}
+#guestbook.on{opacity:1;pointer-events:auto;transform:translateX(0) translateY(-50%)}
+.gb-panel-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #8c6b3077;padding-bottom:9px;margin-bottom:10px}
+.gb-kicker{font-size:.55rem;letter-spacing:.2em;color:#8b6b34}
+.gb-panel-head h2{margin:3px 0 0;font:700 1.1rem var(--font-d);color:#64131b}
+#guestbook-close{width:28px;height:28px;border:1px solid #8c6b30;background:#ead8a8;color:#64131b;border-radius:50%;font-size:1.1rem;cursor:pointer}
+#guestbook .gb-intro{font:.7rem/1.5 Georgia,serif;color:#624c2c;margin:0 0 10px}
+#guestbook-form{display:grid;gap:5px}
+#guestbook-form label{font-size:.68rem;color:#6c4a20;font-weight:700}
+#guestbook-form input,#guestbook-form textarea{width:100%;min-width:0;padding:8px 9px;color:#3b2818;background:#f7edcf;border:1px solid #a88b51;border-radius:2px;font:.78rem/1.45 Georgia,serif;resize:vertical}
+#guestbook-form button{margin-top:5px;padding:9px;background:#6c171c;color:#f6dfaa;border:1px solid #a8864b;border-radius:2px;font-weight:700;cursor:pointer;font:.68rem var(--font-b)}
 #guestbook-form button:disabled{opacity:.55;cursor:wait}
-#guestbook-status{font: .68rem/1.5 var(--font-b);color:#d5b878;margin:10px 0 4px}
-.gb-note{padding:10px 2px;border-top:1px solid #a8864b66}
-.gb-note strong{display:block;font:700 .72rem var(--font-d);color:#f0c96f;overflow-wrap:anywhere}
-.gb-note p{font: .78rem/1.45 Georgia,serif;color:#f0dfc2;margin:5px 0 3px;overflow-wrap:anywhere;white-space:pre-wrap}
-.gb-note time{font: .58rem var(--font-b);color:#bda77e}
+#guestbook-status{font:.58rem/1.5 var(--font-b);color:#755a30;margin:9px 0 4px}
+#guestbook-notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:8px}
+.gb-sticky{position:relative;min-height:92px;padding:13px 9px 8px;border:1px solid #c2a45c;background:linear-gradient(145deg,#fff1b8,#e7ce83);box-shadow:2px 4px 8px #4c321b55;color:#4a321a;text-align:left;cursor:pointer;transform:rotate(var(--tilt));font-family:Georgia,serif}
+.gb-sticky:nth-child(3n){background:linear-gradient(145deg,#f4e8c0,#d8c48e)}
+.gb-sticky i{position:absolute;top:4px;left:calc(50% - 6px);font-style:normal;color:#8d171c;font-size:.68rem}
+.gb-sticky strong{display:block;margin:4px 0;font-size:.65rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gb-sticky span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:.63rem;line-height:1.35}
+.gb-sticky time{display:block;margin-top:5px;font-size:.52rem;color:#80683f}
+.gb-empty{grid-column:1/-1;padding:10px;border:1px dashed #a88b51;color:#765c32;font:.7rem/1.5 Georgia,serif}
+#guestbook-reader[hidden]{display:none}
+#guestbook-reader-back{border:0;background:none;color:#6a171d;font:.65rem var(--font-b);cursor:pointer;padding:5px 0 10px}
+.gb-reading-note{position:relative;padding:23px 17px 17px;min-height:150px;background:linear-gradient(145deg,#fff1b8,#e7ce83);border:1px solid #c2a45c;box-shadow:2px 5px 12px #4c321b55;color:#4a321a;transform:rotate(-1deg)}
+.gb-reading-pin{position:absolute;top:6px;left:calc(50% - 7px);color:#8d171c}
+.gb-reading-note strong{display:block;font:700 .82rem var(--font-d)}
+.gb-reading-note p{font:.85rem/1.55 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.gb-reading-note time{font:.55rem var(--font-b);color:#80683f}
 @media(max-width:700px){
- #guestbook{top:auto;bottom:calc(76px + env(safe-area-inset-bottom));right:10px;width:min(285px,calc(100vw - 20px));max-height:60vh}
- #guestbook-body{max-height:calc(60vh - 50px)}
- #guestbook-toggle{padding:9px 11px;font-size:.75rem}
+ #guestbook{right:10px;top:auto;bottom:calc(72px + env(safe-area-inset-bottom));width:min(310px,calc(100vw - 20px));max-height:62vh;transform:translateY(18px)}
+ #guestbook.on{transform:translateY(0)}
+ #guestbook-notes{gap:7px}
 }

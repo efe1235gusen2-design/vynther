@@ -102,6 +102,19 @@ function item(g, id) {                                                          
 
   g.traverse(o => { if (o.isMesh) { o.userData.grp = g; hits.push(o); } }); g.userData.id = id; items[id] = g;
 }
+/* Sütuna çakılmış küçük ziyaretçi notu panosu: tıklanınca ortak duvar defteri açılır. */
+{
+  const g = grp(-11.55, -4.93, 0);
+  const boardMat = M(0x3b2414, .9), paperMat = M(0xffffff, .95, 0, { map: paperT("#e5d4a5") });
+  mk(Bx(1.18, .92, .12), boardMat, 0, 0, 0, g);
+  mk(Bx(1.08, .82, .035), gold, 0, 0, .078, g);
+  mk(new T.PlaneGeometry(.96, .7), paperMat, 0, .015, .103, g);
+  mk(Sp(.075), wax, 0, .31, .14, g);
+  const lineMat = M(0x7a5b32, .95);
+  [-.19, -.08, .03, .14].forEach((y, i) => mk(Bx(.62 - (i % 2) * .1, .018, .012), lineMat, 0, y, .13, g));
+  item(g, "wallnote");
+}
+
 /* parşömen */
 { const g = grp(-5.7, -1.2, .3); const sc = mk(Cy(.3, .3, 2.3, 20), M(0xffffff, .85, 0, { map: paperT("#d9c28a") }), 0, .32, 0, g); sc.rotation.z = PI / 2;
   [-1.2, 1.2].forEach(x => mk(Cy(.12, .12, .16, 12), gold, x, .32, 0, g).rotation.z = PI / 2); item(g, "parsomen"); }
@@ -145,7 +158,7 @@ function item(g, id) {                                                          
 { const g = grp(-6.2, 1.5); mk(Cy(.3, .34, .06), gold, 0, .03, 0, g); mk(Cy(.06, .06, .5), gold, 0, .3, 0, g); mk(Cy(.36, .2, .45, 24), gold, 0, .78, 0, g); }
 
 /* ---------- krallık ---------- */
-const gy = z => -6 + Math.max(0, -z - 34) * .045, dm = new T.Object3D();
+const gy = z => -6 + Math.max(0, -z - 34) * .032, dm = new T.Object3D();
 const gGeo = new T.PlaneGeometry(560, 400); gGeo.rotateX(-PI / 2); gGeo.translate(0, 0, -200);
 for (let i = 0; i < gGeo.attributes.position.count; i++) gGeo.attributes.position.setY(i, gy(gGeo.attributes.position.getZ(i)));
 S.add(new T.Mesh(gGeo, M(0x4a4034, 1, 0, { map: stoneT(30, 24) })));
@@ -163,7 +176,7 @@ let nb = 0, nr = 0, nc = 0;
 for (let gz = -46; gz > -196 && nr < NH; gz -= 7.2) for (let gx = -110; gx < 110 && nr < NH; gx += 7.2) {
   const x = gx + rr(-.22, .22), z = gz + rr(-.22, .22);
   if (rnd() < .12 || Math.abs(x - bend(z)) < 2.6 || (Math.abs(x) < 15 && z < -76 && z > -94) || Math.hypot(x + 24, z + 100) < 17 || Math.hypot(x - 52, z + 168) < 24) continue;
-  const w = rr(2.0, 2.7), d = rr(2.2, 3.0), h1 = rr(1.9, 2.35), h2 = rnd() < .55 ? rr(1.25, 1.75) : 0, y = gy(z) + .035, th = rr(-.15, .15), H = h1 + h2, cw = col.clone().setHex(wall[rnd() * wall.length | 0]), cr = col.clone().setHex(rf[rnd() * rf.length | 0]);
+  const w = rr(2.0, 2.7), d = rr(2.2, 3.0), h1 = rr(1.9, 2.35), h2 = rnd() < .55 ? rr(1.25, 1.75) : 0, y = gy(z) + .22, th = rr(-.15, .15), H = h1 + h2, cw = col.clone().setHex(wall[rnd() * wall.length | 0]), cr = col.clone().setHex(rf[rnd() * rf.length | 0]);
   put(bodies, nb++, x, y, z, th, w, h1, d, cw); if (h2) put(bodies, nb++, x, y + h1, z, th, w * 1.1, h2, d * 1.08, cw);
   const alongZ = d >= w, span = (alongZ ? w : d) * (h2 ? 1.28 : 1.16), len = (alongZ ? d : w) * (h2 ? 1.2 : 1.1), rh = span * rr(.55, .85);
   put(roofs, nr++, x, y + H, z, th + (alongZ ? 0 : PI / 2), span, rh, len, cr);

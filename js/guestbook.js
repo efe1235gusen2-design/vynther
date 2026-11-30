@@ -1,101 +1,117 @@
-/* Ortak ziyaretçi defteri — Supabase REST API */
+/* Duvar notları: Supabase ortak defteri + tıklanarak okunan yapışkan notlar. */
 (function () {
   const cfg = window.GUESTBOOK_CONFIG || {};
-  const toggle = document.getElementById("guestbook-toggle");
-  const body = document.getElementById("guestbook-body");
+  const panel = document.getElementById("guestbook");
+  const close = document.getElementById("guestbook-close");
   const form = document.getElementById("guestbook-form");
   const nameInput = document.getElementById("guest-name");
   const messageInput = document.getElementById("guest-message");
   const submit = document.getElementById("guest-submit");
   const status = document.getElementById("guestbook-status");
   const notes = document.getElementById("guestbook-notes");
+  const reader = document.getElementById("guestbook-reader");
+  const readerBack = document.getElementById("guestbook-reader-back");
+  const readerName = document.getElementById("guestbook-reader-name");
+  const readerMessage = document.getElementById("guestbook-reader-message");
+  const readerTime = document.getElementById("guestbook-reader-time");
   const configured = cfg.url && cfg.anonKey &&
     !String(cfg.url).includes("SUPABASE_") && !String(cfg.anonKey).includes("SUPABASE_");
 
-  toggle.addEventListener("click", () => {
-    const open = body.hidden;
-    body.hidden = !open;
-    toggle.setAttribute("aria-expanded", String(open));
-  });
+  function openPanel() {
+    panel.hidden = false;
+    panel.classList.add("on");
+    reader.hidden = true;
+    form.hidden = false;
+    load();
+  }
+  function closePanel() {
+    panel.classList.remove("on");
+    window.setTimeout(() => { if (!panel.classList.contains("on")) panel.hidden = true; }, 250);
+  }
+  window.addEventListener("open-wall-notes", openPanel);
+  close.addEventListener("click", closePanel);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closePanel(); });
 
   function headers(extra) {
-    // Supabase publishable keys are sent in apikey. They are not JWT bearer tokens.
-    return Object.assign({
-      apikey: cfg.anonKey,
-      "Content-Type": "application/json"
-    }, extra || {});
+    return Object.assign({ apikey: cfg.anonKey, "Content-Type": "application/json" }, extra || {});
   }
+  function showNote(row) {
+    readerName.textContent = row.name || "Gezgin";
+    readerMessage.textContent = row.message || "";
+    const date = new Date(row.created_at);
+    readerTime.textContent = Number.isNaN(date.getTime()) ? "" : date.toLocaleString("tr-TR");
+    form.hidden = true;
+    notes.hidden = true;
+    reader.hidden = false;
+  }
+  readerBack.addEventListener("click", () => {
+    reader.hidden = true;
+    notes.hidden = false;
+    form.hidden = false;
+  });
 
   function render(rows) {
     notes.replaceChildren();
     if (!rows || !rows.length) {
       const empty = document.createElement("p");
-      empty.className = "gb-intro";
-      empty.textContent = "Defter henüz boş. İlk notu sen bırak!";
+      empty.className = "gb-empty";
+      empty.textContent = "Duvara henüz not bırakılmamış. İlk hatırayı sen ekle!";
       notes.appendChild(empty);
       return;
     }
-    rows.forEach(row => {
-      const article = document.createElement("article");
-      article.className = "gb-note";
-      const who = document.createElement("strong");
-      who.textContent = row.name;
-      const msg = document.createElement("p");
-      msg.textContent = row.message;
-      const time = document.createElement("time");
-      const date = new Date(row.created_at);
-      time.dateTime = row.created_at;
-      time.textContent = Number.isNaN(date.getTime()) ? "" : date.toLocaleString("tr-TR");
-      article.append(who, msg, time);
-      notes.appendChild(article);
+    rows.forEach((row, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "gb-sticky";
+      button.style.setProperty("--tilt", (index % 2 ? "2deg" : "-2deg"));
+      const pin = document.createElement("i"); pin.textContent = "✦";
+      const who = document.createElement("strong"); who.textContent = row.name;
+      const preview = document.createElement("span"); preview.textContent = row.message;
+      const date = document.createElement("time");
+      const d = new Date(row.created_at);
+      date.textContent = Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("tr-TR");
+      button.append(pin, who, preview, date);
+      button.addEventListener("click", () => showNote(row));
+      notes.appendChild(button);
     });
   }
 
   async function load() {
     if (!configured) {
-      status.textContent = "Ortak defteri açmak için Supabase bağlantısı henüz ayarlanmamış.";
+      status.textContent = "Ortak defter bağlantısı yapılandırılmamış.";
       return;
     }
     try {
       const res = await fetch(cfg.url.replace(/\/$/, "") +
-        "/rest/v1/guestbook_notes?select=id,name,message,created_at&order=created_at.desc&limit=30",
+        "/rest/v1/guestbook_notes?select=id,name,message,created_at&order=created_at.desc&limit=40",
         { headers: headers() });
       if (!res.ok) throw new Error("load");
       render(await res.json());
-      status.textContent = "Son ziyaretçi notları";
+      status.textContent = "En yeni notlar önce gösterilir · Bir nota dokun, oku";
     } catch (_) {
-      status.textContent = "Defter şu anda yüklenemedi. Bağlantıyı daha sonra tekrar dene.";
+      status.textContent = "Notlar yüklenemedi. Supabase SQL kurulumunu ve bağlantıyı kontrol et.";
     }
   }
 
   form.addEventListener("submit", async e => {
     e.preventDefault();
-    if (!configured) {
-      status.textContent = "Notları herkesle paylaşmak için önce ortak defter sunucusu bağlanmalı.";
-      return;
-    }
+    if (!configured) { status.textContent = "Ortak defter bağlantısı henüz hazır değil."; return; }
     const name = nameInput.value.trim().slice(0, 30);
     const message = messageInput.value.trim().slice(0, 240);
-    if (!name || !message) {
-      status.textContent = "İsim ve not alanlarını doldur.";
-      return;
-    }
+    if (!name || !message) { status.textContent = "İsim ve not alanlarını doldur."; return; }
     submit.disabled = true;
-    status.textContent = "Notun bırakılıyor…";
+    status.textContent = "Notun duvara ekleniyor…";
     try {
       const res = await fetch(cfg.url.replace(/\/$/, "") + "/rest/v1/guestbook_notes",
         { method: "POST", headers: headers({ Prefer: "return=minimal" }),
           body: JSON.stringify({ name, message }) });
       if (!res.ok) throw new Error("insert");
       messageInput.value = "";
-      status.textContent = "Notun ortak deftere eklendi. Teşekkürler!";
+      status.textContent = "Notun duvara yapıştırıldı!";
       await load();
     } catch (_) {
-      status.textContent = "Not kaydedilemedi. Biraz sonra tekrar dene.";
-    } finally {
-      submit.disabled = false;
-    }
+      status.textContent = "Not kaydedilemedi. Supabase SQL kurulumunu kontrol et.";
+    } finally { submit.disabled = false; }
   });
-
   load();
 })();

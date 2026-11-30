@@ -35,22 +35,25 @@
 <div id="tip" role="presentation"></div>
 <nav id="dock" aria-label="Masadaki eşyalar"></nav>
 <button id="snd" type="button" aria-label="Ses ayarlarını aç" aria-expanded="false">♪</button>
-<aside id="guestbook" aria-label="Krallığın ziyaretçi defteri">
-  <button id="guestbook-toggle" type="button" aria-expanded="false" aria-controls="guestbook-body">
-    <span aria-hidden="true">✒</span><span>Krallığın Defteri</span><span class="gb-chevron" aria-hidden="true">⌄</span>
-  </button>
-  <div id="guestbook-body" hidden>
-    <p class="gb-intro">Buraya bir hatıra bırak. Yazdığın not ziyaretçilere gösterilir.</p>
-    <form id="guestbook-form">
-      <label for="guest-name">İsim</label>
-      <input id="guest-name" name="name" maxlength="30" placeholder="Adın" required>
-      <label for="guest-message">Notun</label>
-      <textarea id="guest-message" name="message" maxlength="240" rows="3" placeholder="Buraya geldim..." required></textarea>
-      <button id="guest-submit" type="submit">Notu bırak</button>
-    </form>
-    <p id="guestbook-status" role="status" aria-live="polite">Ortak defter yükleniyor…</p>
-    <div id="guestbook-notes" aria-live="polite"></div>
+<aside id="guestbook" aria-label="Duvara bırakılan ziyaretçi notları" hidden>
+  <div class="gb-panel-head">
+    <div><span class="gb-kicker">KRALLIK DUVARI</span><h2>Hatıra notları</h2></div>
+    <button id="guestbook-close" type="button" aria-label="Kapat">×</button>
   </div>
+  <p class="gb-intro">Duvara küçük bir hatıra bırak. Notun diğer ziyaretçiler tarafından da görülebilir.</p>
+  <form id="guestbook-form">
+    <label for="guest-name">İsim</label>
+    <input id="guest-name" name="name" maxlength="30" placeholder="Adın" required>
+    <label for="guest-message">Notun</label>
+    <textarea id="guest-message" name="message" maxlength="240" rows="3" placeholder="Buraya geldim..." required></textarea>
+    <button id="guest-submit" type="submit">Notu duvara yapıştır</button>
+  </form>
+  <p id="guestbook-status" role="status" aria-live="polite">Ortak defter yükleniyor…</p>
+  <div id="guestbook-notes" aria-label="Ziyaretçi notları"></div>
+  <section id="guestbook-reader" hidden aria-live="polite">
+    <button id="guestbook-reader-back" type="button">← Tüm notlara dön</button>
+    <article class="gb-reading-note"><span class="gb-reading-pin">✦</span><strong id="guestbook-reader-name"></strong><p id="guestbook-reader-message"></p><time id="guestbook-reader-time"></time></article>
+  </section>
 </aside>
 
 <section id="sound-settings" aria-label="Ses ayarları" hidden>
