@@ -26,6 +26,9 @@ const woodT = tex(512, 256, (g, w, h) => { g.fillStyle = "#3b2314"; g.fillRect(0
 const stoneT = (a, b) => tex(512, 512, (g, w, h) => { g.fillStyle = "#26231f"; g.fillRect(0, 0, w, h);
   for (let y = 0; y < 8; y++) { let x = -(y % 2) * 32; while (x < w) { const bw = 60 + rnd() * 50, v = 66 + rnd() * 34 | 0; g.fillStyle = `rgb(${v},${v - 3},${v - 10})`; g.fillRect(x + 2, y * 64 + 2, bw - 4, 60); x += bw; } }
   for (let i = 0; i < 1800; i++) { g.fillStyle = `rgba(0,0,0,${rnd() * .18})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); } }, [a, b]);
+const roofT = tex(256, 256, (g, w, h) => { g.fillStyle = "#4a505c"; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < 8; y++) { let x = -(y % 2) * 16; while (x < w) { const v = 80 + rnd() * 40 | 0; g.fillStyle = `rgb(${v},${v + 4},${v + 14})`; g.fillRect(x + 1, y * 32 + 1, 30, 30); x += 32; } }
+  for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(0,0,0,${rnd() * .15})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); } }, [3, 3]);
 const paperT = (base) => tex(256, 256, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(110,70,20,${rnd() * .08})`; g.beginPath(); g.arc(rnd() * w, rnd() * h, rr(8, 40), 0, 7); g.fill(); }
   g.fillStyle = "rgba(60,35,12,.5)"; for (let y = 40; y < 220; y += 16) g.fillRect(36, y, rr(100, 180), 2); });
@@ -248,6 +251,9 @@ for (let row = 0; row < 10; row++) {
 const sone = M(0xffffff, .95, 0, { map: stoneT(2, 4), color: 0xcfc6b6, emissive: 0x3a342c }), slate = M(0x3a3f4a, .85), reds = M(0x7a2a20, .85);
 function tb(geo, k = 8) { const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)); let u, v; if (ax > .5) { u = p.getZ(i); v = p.getY(i); } else if (ay > .5) { u = p.getX(i); v = p.getZ(i); } else { u = p.getX(i); v = p.getY(i); } uv.setXY(i, u / k, v / k); } return geo; }
 const soneW = M(0xffffff, .95, 0, { map: stoneT(1, 1), color: 0xcfc6b6, emissive: 0x3a342c }), soneC = M(0xffffff, .95, 0, { map: stoneT(5, 3), color: 0xcfc6b6, emissive: 0x3a342c }), slateT = M(0x5a606e, .85, 0, { map: roofT }), darkW = M(0x100d0c, 1);
+/* Birim üçgen prizma (genişlik 1, yükseklik 1, uzunluk 1; tabanı y=0) — rof() ölçekleyerek çatı yapar. */
+const gable = (() => { const sh = new T.Shape(); sh.moveTo(-.5, 0); sh.lineTo(.5, 0); sh.lineTo(0, 1); sh.closePath();
+  const g = new T.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false }); g.translate(0, 0, -.5); g.computeVertexNormals(); return g; })();
 const spire = (g, x, y, z, r, h, mat) => mk(new T.ConeGeometry(r, h, 8).translate(0, h / 2, 0), mat || slate, x, y, z, g);
 { /* katedral */
   const g = new T.Group(); g.position.set(-24, gy(-100), -100); S.add(g);
